@@ -39,7 +39,7 @@ function compare(entries, key, inGroup, minEach = 5) {
   return mean(a) - mean(b);
 }
 
-// Up to four short, neutral observations.
+// Up to eight short, neutral observations.
 export function patterns(entries) {
   if (entries.length < MIN_ENTRIES) return [];
   const out = [];
@@ -56,6 +56,42 @@ export function patterns(entries) {
     out.push(`Your energy tends to be ${exGap > 0 ? 'higher' : 'lower'} on days after you exercise.`);
   }
 
+  // Sleep quality on nights of 7+ hours (Scott, 29/11/2026).
+  const qualGap = compare(entries, 'sleep', (e) => (e.hours_slept == null ? null : Number(e.hours_slept) >= 7));
+  if (qualGap != null && Math.abs(qualGap) >= 0.3) {
+    out.push(`Your sleep quality averages ${qualGap > 0 ? 'higher' : 'lower'} on nights of 7+ hours.`);
+  }
+
+  // Physical feeling the day after exercise.
+  const phyGap = compare(entries, 'physical', (e) => (e.exercised == null ? null : !!e.exercised));
+  if (phyGap != null && Math.abs(phyGap) >= 0.3) {
+    out.push(`You tend to feel ${phyGap > 0 ? 'better' : 'worse'} physically on days after you exercise.`);
+  }
+
+  // Mood on high work stress days (4 or 5) against the rest.
+  const wsGap = compare(entries, 'mood', (e) => { const w = val(e, 'work_stress'); return w == null ? null : w >= 4; });
+  if (wsGap != null && Math.abs(wsGap) >= 0.3) {
+    out.push(`Your mood tends to be ${wsGap > 0 ? 'higher' : 'lower'} on days with high work stress (4 or 5).`);
+  }
+
+  // Best and worst day of the week for mood (3+ check-ins on that weekday,
+  // at least 0.5 away from the overall average).
+  const moods = entries.filter((e) => val(e, 'mood') != null);
+  if (moods.length >= MIN_ENTRIES) {
+    const overall = mean(moods.map((e) => val(e, 'mood')));
+    let hi = null;
+    let lo = null;
+    for (let wd = 0; wd < 7; wd++) {
+      const vals = moods.filter((e) => weekday(e.day) === wd).map((e) => val(e, 'mood'));
+      if (vals.length < 3) continue;
+      const diff = mean(vals) - overall;
+      if (!hi || diff > hi.diff) hi = { wd, diff };
+      if (!lo || diff < lo.diff) lo = { wd, diff };
+    }
+    if (hi && hi.diff >= 0.5) out.push(`Your mood tends to be best on ${DAYS[hi.wd]}.`);
+    if (lo && lo.diff <= -0.5) out.push(`Your mood tends to be lowest on ${DAYS[lo.wd]}.`);
+  }
+
   // Busiest day of the week for work stress, and for emotional stress.
   for (const [key, label] of [['work_stress', 'Work stress'], ['emotional_stress', 'Emotional stress']]) {
     const withVal = entries.filter((e) => val(e, key) != null);
@@ -70,7 +106,7 @@ export function patterns(entries) {
     }
     if (best && best.diff >= 0.5) out.push(`${label} tends to be higher on ${DAYS[best.wd]}.`);
   }
-  return out.slice(0, 4);
+  return out.slice(0, 8);
 }
 
 // Habit patterns: for each habit, compares the day after it (any answer other
