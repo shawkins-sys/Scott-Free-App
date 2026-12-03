@@ -64,7 +64,7 @@ To add a second calendar, set `CALENDAR_FEEDS` to a list: `[{"id":"personal","na
 Spotify ends the connection six months after you approve it. The app shows a **Reconnect Spotify** card on Home two weeks before, and again once it has expired. Tap it (or Settings, Morning music, Reconnect Spotify) and approve. Setup guide: `docs/SPOTIFY-SETUP.md`.
 
 ### Money (removed)
-The Money tab was removed on 22/11/2026 because it felt like work. Payments, transactions and pay settings stay in the database, unused. The Money code was removed on 03/12/2026 and archived at the git tag `money-archive` (`git checkout money-archive -- hubs/money core/statement.js core/statement-pdf.js core/payschedule.js` brings it back, then restore the Money line in `registry.js` and the precache entries). `core/money.js` stays for the one-off renewals card. Renewal dates can be copied into Key dates from a one-off card at the top of Plan.
+The Money tab was removed on 22/11/2026 because it felt like work. Payments, transactions and pay settings stay in the database, unused. The Money code was removed on 03/12/2026 and archived on the git branch `money-archive` (`git checkout origin/money-archive -- hubs/money core/statement.js core/statement-pdf.js core/payschedule.js` brings it back, then restore the Money line in `registry.js` and the precache entries). `core/money.js` stays for the one-off renewals card. Renewal dates can be copied into Key dates from a one-off card at the top of Plan.
 
 ### Add a new tile
 1. Copy `tiles/weather/` to a new folder, e.g. `tiles/quotes/`.

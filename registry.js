@@ -7,7 +7,7 @@ export const hubs = [
   { id: 'morning',   title: 'Morning',   icon: 'morning',   path: './hubs/morning/index.js' },
   // Money was removed on 22/11/2026 (Scott: it felt like work). Its code and
   // data are kept but unused; to bring it back, restore this line:
-  // Money removed 22/11/2026; code archived at git tag money-archive (03/12/2026).
+  // Money removed 22/11/2026; code archived on git branch money-archive (03/12/2026).
   { id: 'wellbeing', title: 'Wellbeing', icon: 'wellbeing', path: './hubs/wellbeing/index.js' },
   { id: 'plan',      title: 'Tools',     icon: 'plan',      path: './hubs/plan/index.js' },
   { id: 'settings',  title: 'Settings',  icon: 'settings',  path: './hubs/settings/index.js' },
