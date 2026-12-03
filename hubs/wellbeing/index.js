@@ -65,10 +65,10 @@ function summaryHtml(entry) {
 // in or edited from History; they are marked as filled in later.
 const FILL_DAYS = 7;
 
-// History shows a rolling window of 5 weeks, Monday first, ending with this
+// History shows a rolling window of 3 weeks (5 until 03/12/2026, too busy), Monday first, ending with this
 // week (Scott, 03/12/2026), so a new month still shows the end of the last.
 // The arrows step a whole window back or forward (never past this week).
-const WEEKS = 5;
+const WEEKS = 3;
 const SHORT = MONTHS.map((x) => x.slice(0, 3));
 const state = { offset: 0 }; // windows back from this week, remembered while the app is open
 const toKey = (t) => new Date(t).toISOString().slice(0, 10);
@@ -123,7 +123,6 @@ async function renderHistory(card, onToday) {
         ? `<button class="${cls}" data-fill="${key}" aria-label="${dayLabel(key)} ${formatKey(key)}, no check-in. Tap to fill it in">${text}</button>`
         : `<span class="${cls}">${text}</span>`);
   }
-  const count = entries.length;
 
   card.innerHTML = `
     <h2 class="card-title">History</h2>
@@ -134,8 +133,7 @@ async function renderHistory(card, onToday) {
     </div>
     <div class="cal-grid cal-dow">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x) => `<span>${x}</span>`).join('')}</div>
     <div class="cal-grid">${cells.join('')}</div>
-    <p class="muted small cal-legend">Colour shows mood: <span class="dot dot-1 mini-dot"></span>1 (low) to <span class="dot dot-5 mini-dot"></span>5 (great).
-      ${count} check-in${count === 1 ? '' : 's'} in these ${WEEKS} weeks. Tap a day to see it; a dashed day in the last week can be filled in.</p>`;
+    <p class="muted small cal-legend">Mood: <span class="dot dot-1 mini-dot"></span>1 low to <span class="dot dot-5 mini-dot"></span>5 great</p>`;
 
   card.onclick = (ev) => {
     const step = ev.target.closest('[data-step]');

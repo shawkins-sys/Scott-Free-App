@@ -406,3 +406,4 @@ Brief: `claude/scott-free-build-prompt.md` (v2, with section 14 addendum) in the
 - `hubs/settings/reminder.js` (new, precached): Settings, Daily routine, "Check-in reminder" (phone only): Remind me on this phone, second nudge switch, reminder and nudge times (checked: before 12:00, nudge after the reminder), Send a test, blocked notice with the Android steps.
 - Tested in headless Chrome with a stubbed push module (switch on, test, time checks, save) and the key page; all modules parse. Push delivery itself can only be checked on the phone.
 - Next: Phase 2, the scheduled run (pg_cron and pg_net every 5 minutes, scheduler secret).
+- (03/12/2026, Scott) History too cluttered at 5 weeks: now 3 weeks (`WEEKS = 3`, arrows step 3 weeks), and the text under the grid is just the colour key ("Mood: 1 low to 5 great"); the count and tap hint are gone. sw.js VERSION sf-v132 (sf-v131 was the reminder phase 1 from another chat).
