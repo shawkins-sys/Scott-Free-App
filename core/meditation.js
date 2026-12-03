@@ -3,8 +3,9 @@
 // - 5-4-3-2-1 senses: tap Next to move on (go at your own pace).
 // - Body scan and Muscle release: timed steps that move on by themselves,
 //   with a ring showing time left, Pause and Skip.
-// Uses the breathing vibration setting at each step change, and plays a soft
-// chime at the end (Settings, Breathing: "Soft chime at the end", default on).
+// Uses the breathing vibration setting at each step change. Sounds (Settings,
+// Breathing, "Gentle bowl sounds in meditation", default on): a soft singing
+// bowl at each step change in the timed exercises and a double bowl at the end.
 // The screen is kept on, and timed exercises pause when the app is hidden.
 import { getBreathingSettings, holdScreenOn } from './breathing.js';
 
@@ -74,21 +75,29 @@ export async function getChimeSetting() {
   try { return (await getBreathingSettings()).chime !== false; } catch { return true; }
 }
 
-// Soft generated chime: two gentle sine tones fading out (no audio file).
-function playChime(ctx) {
+// Singing bowl (Scott, 03/12/2026): a soft struck-bowl tone made in the app
+// (no audio file), played at each step change in the timed exercises so the
+// change is clear with eyes closed. Inharmonic partials with a slow fade and a
+// slight beat give the bowl sound. `pitch` in Hz; `level` 0 to 1.
+function playBowl(ctx, { pitch = 196, level = 1, length = 5 } = {}) {
   if (!ctx) return;
-  const now = ctx.currentTime + 0.05;
-  [[523.25, 0], [783.99, 0.35]].forEach(([freq, delay]) => {
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+  const now = ctx.currentTime + 0.03;
+  const out = ctx.createGain();
+  out.gain.value = 0.16 * level;
+  out.connect(ctx.destination);
+  [[1, 1, 1], [2.76, 0.45, 0.7], [5.4, 0.18, 0.45], [1.004, 0.6, 1]].forEach(([ratio, amp, decay]) => {
     const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
+    const g = ctx.createGain();
     osc.type = 'sine';
-    osc.frequency.value = freq;
-    gain.gain.setValueAtTime(0.0001, now + delay);
-    gain.gain.exponentialRampToValueAtTime(0.18, now + delay + 0.03);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + 2.6);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(now + delay);
-    osc.stop(now + delay + 2.8);
+    osc.frequency.value = pitch * ratio;
+    const end = now + length * decay;
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(amp, now + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, end);
+    osc.connect(g).connect(out);
+    osc.start(now);
+    osc.stop(end + 0.05);
   });
 }
 
@@ -174,7 +183,12 @@ export async function runMeditation(id) {
       textEl.textContent = 'Take a moment before you carry on.';
       el.querySelector('.meditate-actions').hidden = true;
       buzz([60, 80, 60]);
-      if (ctx) { ctx.resume().catch(() => {}); playChime(ctx); }
+      // End: the bowl struck twice, deeper and longer, so it reads as finished.
+      if (ctx) {
+        ctx.resume().catch(() => {});
+        playBowl(ctx, { pitch: 174.6, length: 7 });
+        setTimeout(() => playBowl(ctx, { pitch: 174.6, level: 0.7, length: 7 }), 1400);
+      }
       close(2600);
     };
 
@@ -191,6 +205,9 @@ export async function runMeditation(id) {
         nextBtn.textContent = i === ex.steps.length - 1 ? 'Finish' : 'Next';
       }
       if (i > 0) buzz(step.tense ? [40, 50, 40] : 50);
+      // Timed exercises: a bowl at each new step (a lighter, higher one when
+      // it is time to tense a muscle group).
+      if (i > 0 && timed && ctx) playBowl(ctx, step.tense ? { pitch: 392, level: 0.6, length: 3 } : { pitch: 196 });
     };
 
     // Timed: move on when each step's time is up; the ring empties as it goes.

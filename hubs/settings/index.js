@@ -288,7 +288,7 @@ async function renderBreathingSettings(body) {
   body.innerHTML = `
     <p class="muted small">Box breathing runs after the check-in when emotional or work stress is 5, and any time from the Wellbeing hub. These settings also apply to Meditation and grounding.</p>
     <label class="check"><input type="checkbox" name="vibrate"${s.vibrate ? ' checked' : ''}> Gentle vibration at each step</label>
-    <label class="check"><input type="checkbox" name="chime"${s.chime ? ' checked' : ''}> Soft chime at the end of a meditation</label>
+    <label class="check"><input type="checkbox" name="chime"${s.chime ? ' checked' : ''}> Gentle bowl sounds in meditation (each step and the end)</label>
     <p class="form-msg" aria-live="polite"></p>`;
   body.querySelectorAll('[name=vibrate], [name=chime]').forEach((box) => box.addEventListener('change', async (e) => {
     const msg = body.querySelector('.form-msg');
