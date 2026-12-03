@@ -51,6 +51,13 @@ export function checkinSavedToday() {
 }
 
 async function fetchTodayCheckin(day) {
+  // A check-in saved on this device while offline counts straight away.
+  const queued = readOutbox()[day];
+  if (queued) {
+    flushCheckins();
+    todayCache = { day, entry: queued };
+    return queued;
+  }
   let data;
   try {
     const res = await supabase.from('checkins').select('*').eq('day', day).maybeSingle();
@@ -87,24 +94,83 @@ export async function getLastCheckin() {
   return data;
 }
 
-export async function saveCheckin({ metrics, hours_slept, exercised, note, habits }) {
-  const day = todayKey();
+// ---------- Offline check-ins (Scott, 03/12/2026) ----------
+// With no connection the check-in is kept on this device (one per day in
+// `sf-checkin-outbox`), the app unlocks at once, and it is sent when the
+// connection returns, the app comes back on screen, or the app next opens.
+const OUTBOX_KEY = 'sf-checkin-outbox';
+function readOutbox() { try { return JSON.parse(localStorage.getItem(OUTBOX_KEY)) || {}; } catch { return {}; } }
+function writeOutbox(box) {
+  try { if (Object.keys(box).length) localStorage.setItem(OUTBOX_KEY, JSON.stringify(box)); else localStorage.removeItem(OUTBOX_KEY); } catch { /* storage full */ }
+  window.dispatchEvent(new CustomEvent('sf:checkin-outbox'));
+}
+export function checkinsWaiting() { return Object.keys(readOutbox()).length; }
+
+const looksOffline = (err) => !navigator.onLine || /fetch|network|load failed|timed? ?out/i.test(String((err && err.message) || err || ''));
+
+async function sendRow(row) {
+  const r = { ...row };
+  delete r.pending;
+  const send = (x) => supabase.from('checkins').upsert(x, { onConflict: 'user_id,day' }).select().single();
+  let { data, error } = await send(r);
+  // If the habits column has not been added yet, save without it so the
+  // check-in (and the hub lock) never gets stuck.
+  if (error && r.habits && /habits/i.test(error.message || '')) {
+    delete r.habits;
+    ({ data, error } = await send(r));
+  }
+  if (error) throw error;
+  return data;
+}
+
+let flushing = null;
+// Sends any check-ins kept on this device. Safe to call any time.
+export function flushCheckins() {
+  if (flushing) return flushing;
+  flushing = (async () => {
+    const box = readOutbox();
+    for (const day of Object.keys(box).sort()) {
+      if (!navigator.onLine) break;
+      try {
+        const data = await sendRow(box[day]);
+        const now = readOutbox();
+        delete now[day];
+        writeOutbox(now);
+        if (day === todayKey()) { todayCache = { day, entry: data }; rememberCheckin(data); }
+      } catch (err) {
+        console.warn('Check-in not sent yet', err);
+        break; // try again later; order is kept
+      }
+    }
+  })().finally(() => { flushing = null; });
+  return flushing;
+}
+
+// `day` defaults to today; earlier days are for filling in a missed day.
+export async function saveCheckin({ metrics, hours_slept, exercised, note, habits, day = todayKey(), late = false }) {
   const user_id = await currentUserId();
   const row = { user_id, day, metrics, hours_slept, exercised, note: note || null };
   if (habits) row.habits = habits;
-  const send = (r) => supabase.from('checkins').upsert(r, { onConflict: 'user_id,day' }).select().single();
-  let { data, error } = await send(row);
-  // If the habits column has not been added yet, save without it so the
-  // check-in (and the hub lock) never gets stuck.
-  if (error && habits && /habits/i.test(error.message || '')) {
-    delete row.habits;
-    ({ data, error } = await send(row));
+  if (late) row.metrics = { ...metrics, late: 1 };
+  let data;
+  try {
+    data = await sendRow(row);
+  } catch (err) {
+    if (!looksOffline(err)) throw err;
+    const box = readOutbox();
+    box[day] = row;
+    writeOutbox(box);
+    data = { ...row, pending: true };
   }
-  if (error) throw error;
-  todayCache = { day, entry: data };
-  rememberCheckin(data);
+  if (day === todayKey()) {
+    todayCache = { day, entry: data };
+    rememberCheckin(data);
+  }
   return data;
 }
+
+window.addEventListener('online', () => { flushCheckins(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') flushCheckins(); });
 
 // Tough day: mood 1 or 2, or emotional or work stress 4 or 5.
 export function isToughDay(metrics = {}) {

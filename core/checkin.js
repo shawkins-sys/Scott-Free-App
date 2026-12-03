@@ -14,7 +14,8 @@ const habitOrder = (h) => (h.options.length === 2 ? [1, 0] : h.options.map((_, i
 
 export const sleepOutOfRange = (h) => h < SLEEP_OK_MIN || h > SLEEP_OK_MAX;
 
-// options: { existing, title, submitLabel, onSaved(entry) }
+// options: { existing, title, submitLabel, onSaved(entry), day, late }
+// `day` and `late` fill in or edit an earlier day (last 7 days, from Wellbeing).
 export async function renderCheckinForm(container, options = {}) {
   const existing = options.existing || null;
   const values = { ...(existing ? existing.metrics : {}) };
@@ -138,6 +139,8 @@ export async function renderCheckinForm(container, options = {}) {
         exercised,
         note: form.note.value.trim(),
         habits: { ...habitVals },
+        ...(options.day ? { day: options.day } : {}),
+        late: !!options.late,
       });
       msg.textContent = '';
       if (options.onSaved) await options.onSaved(entry);

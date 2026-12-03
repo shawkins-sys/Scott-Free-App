@@ -57,8 +57,13 @@ function summaryHtml(entry) {
       <li><span>Hours slept</span><span${entry.hours_slept != null && sleepOutOfRange(Number(entry.hours_slept)) ? ' class="sleep-warn"' : ''}>${hours}</span></li>
       <li><span>Exercise yesterday</span><span>${entry.exercised ? 'Yes' : 'No'}</span></li>
     </ul>
-    ${entry.note ? `<p class="note">${esc(entry.note)}</p>` : ''}`;
+    ${entry.note ? `<p class="note">${esc(entry.note)}</p>` : ''}
+    ${m.late ? '<p class="muted small">Filled in later.</p>' : ''}`;
 }
+
+// Missed days (Scott, 03/12/2026): the last 7 days before today can be filled
+// in or edited from History; they are marked as filled in later.
+const FILL_DAYS = 7;
 
 // History shows a rolling window of 5 weeks, Monday first, ending with this
 // week (Scott, 03/12/2026), so a new month still shows the end of the last.
@@ -71,6 +76,16 @@ const keyMs = (k) => { const [y, m, d] = k.split('-').map(Number); return Date.U
 const DAY = 86400000;
 
 async function renderHistory(card, onToday) {
+  // Fill in or edit an earlier day, then redraw History.
+  const editDay = (key, existing) => {
+    const close = openOverlay(`${dayLabel(key)} (${formatKey(key)})`, (body) => renderCheckinForm(body, {
+      existing,
+      day: key,
+      late: true,
+      submitLabel: existing ? 'Save changes' : 'Save this day',
+      onSaved: async () => { close(); await renderHistory(card, onToday); },
+    }));
+  };
   const today = todayKey();
   const t = keyMs(today);
   const sunday = t + ((7 - new Date(t).getUTCDay()) % 7) * DAY; // end of this week
@@ -90,6 +105,7 @@ async function renderHistory(card, onToday) {
     return;
   }
   const byDay = new Map(entries.map((e) => [e.day, e]));
+  const earliestFill = toKey(t - FILL_DAYS * DAY);
 
   const cells = [];
   for (let ms = startMs; ms <= endMs; ms += DAY) {
@@ -97,12 +113,15 @@ async function renderHistory(card, onToday) {
     const d = Number(key.slice(8, 10));
     const e = byDay.get(key);
     const mood = e && e.metrics && e.metrics.mood;
-    const cls = ['cal-cell', key === today ? 'today' : '', key > today ? 'future' : '', mood ? `dot-${mood} has` : '', d === 1 ? 'first' : ''].join(' ');
+    const fillable = !e && key < today && key >= earliestFill;
+    const cls = ['cal-cell', key === today ? 'today' : '', key > today ? 'future' : '', mood ? `dot-${mood} has` : '', d === 1 ? 'first' : '', fillable ? 'fillable' : ''].join(' ');
     // The 1st of each month carries a small month name so the change is clear.
     const text = d === 1 ? `<span class="cal-num">${d}<span class="cal-mon">${SHORT[Number(key.slice(5, 7)) - 1]}</span></span>` : String(d);
     cells.push(e
       ? `<button class="${cls}" data-day="${key}" aria-label="${dayLabel(key)} ${formatKey(key)}, mood ${mood} of 5">${text}</button>`
-      : `<span class="${cls}">${text}</span>`);
+      : fillable
+        ? `<button class="${cls}" data-fill="${key}" aria-label="${dayLabel(key)} ${formatKey(key)}, no check-in. Tap to fill it in">${text}</button>`
+        : `<span class="${cls}">${text}</span>`);
   }
   const count = entries.length;
 
@@ -116,7 +135,7 @@ async function renderHistory(card, onToday) {
     <div class="cal-grid cal-dow">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x) => `<span>${x}</span>`).join('')}</div>
     <div class="cal-grid">${cells.join('')}</div>
     <p class="muted small cal-legend">Colour shows mood: <span class="dot dot-1 mini-dot"></span>1 (low) to <span class="dot dot-5 mini-dot"></span>5 (great).
-      ${count} check-in${count === 1 ? '' : 's'} in these ${WEEKS} weeks. Tap a day to see it.</p>`;
+      ${count} check-in${count === 1 ? '' : 's'} in these ${WEEKS} weeks. Tap a day to see it; a dashed day in the last week can be filled in.</p>`;
 
   card.onclick = (ev) => {
     const step = ev.target.closest('[data-step]');
@@ -125,11 +144,18 @@ async function renderHistory(card, onToday) {
       renderHistory(card, onToday);
       return;
     }
+    const fill = ev.target.closest('[data-fill]');
+    if (fill) { editDay(fill.dataset.fill, null); return; }
     const day = ev.target.closest('[data-day]');
     if (!day) return;
     const e = byDay.get(day.dataset.day);
     if (day.dataset.day === today) { onToday(); return; }
-    openOverlay(`${dayLabel(e.day)} (${formatKey(e.day)})`, (body) => { body.innerHTML = summaryHtml(e); });
+    const canEdit = e.day >= earliestFill;
+    const close = openOverlay(`${dayLabel(e.day)} (${formatKey(e.day)})`, (body) => {
+      body.innerHTML = summaryHtml(e) + (canEdit ? '<button class="pill-btn" type="button" data-edit-day>Edit this day</button>' : '');
+      const btn = body.querySelector('[data-edit-day]');
+      if (btn) btn.addEventListener('click', () => { close(); editDay(e.day, e); });
+    });
   };
 }
 

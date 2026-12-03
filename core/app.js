@@ -5,7 +5,7 @@ import { icons } from './icons.js';
 import { greeting, friendlyDate, todayKey } from './date.js';
 import { mountGrid, currentDevice } from './grid.js';
 import { requireAuth, signOut } from './auth.js';
-import { getTodayCheckin, checkinDoneToday, pickDailyPhrase, getDisplayPhrase } from './wellbeing.js';
+import { getTodayCheckin, checkinDoneToday, pickDailyPhrase, getDisplayPhrase, flushCheckins, checkinsWaiting } from './wellbeing.js';
 import { renderCheckinForm } from './checkin.js';
 import { captureGoogleReturn } from './google.js';
 import { captureSpotifyReturn } from './spotify.js';
@@ -276,10 +276,23 @@ function watchConnection() {
     pill.textContent = 'Offline: showing saved information';
     document.body.appendChild(pill);
   }
-  const update = () => { pill.hidden = navigator.onLine; };
-  // Back online: refresh the page's data, once signed in.
-  window.addEventListener('online', () => { update(); if (signedIn) route(); });
+  // A check-in kept on this device (offline) shows here until it is sent.
+  const update = () => {
+    const waiting = checkinsWaiting();
+    pill.hidden = navigator.onLine && !waiting;
+    pill.textContent = waiting
+      ? (navigator.onLine ? 'Check-in waiting to sync' : 'Offline: check-in saved on this phone, waiting to sync')
+      : 'Offline: showing saved information';
+  };
+  // Back online: send any waiting check-in first, then refresh the page's data.
+  window.addEventListener('online', async () => {
+    update();
+    if (!signedIn) return;
+    try { await flushCheckins(); } catch { /* stays waiting */ }
+    route();
+  });
   window.addEventListener('offline', update);
+  window.addEventListener('sf:checkin-outbox', update);
   update();
 }
 watchConnection();
@@ -304,6 +317,8 @@ requireAuth(view)
       watchAway({ onSignOut: signOutAndClear });
     }
     signedIn = true;
+    if (checkinsWaiting()) { try { await flushCheckins(); } catch { /* stays waiting */ } }
+    window.dispatchEvent(new CustomEvent('sf:checkin-outbox')); // pill shows anything still waiting
     startTimers(); // timers on this device keep counting across pages
     window.addEventListener('hashchange', route);
     // If the app is left open past midnight, start the new day fresh.
