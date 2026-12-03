@@ -282,7 +282,7 @@ async function renderPhotosSettings(container) {
     }
 }
 
-// Breathing section: vibration and meditation chime on or off.
+// Breathing section: vibration, meditation bowl sounds and spoken guidance.
 async function renderBreathingSettings(body) {
   const s = await getBreathingSettings();
   body.innerHTML = `
@@ -295,6 +295,27 @@ async function renderBreathingSettings(body) {
     try { await saveBreathingSettings({ [e.target.name]: e.target.checked }); msg.classList.remove('error'); msg.textContent = 'Saved.'; }
     catch { msg.classList.add('error'); msg.textContent = 'That did not save. Please try again.'; }
   }));
+
+  // Spoken guidance (03/12/2026): on or off and the British voice, on this phone.
+  const v = await import('../../core/voice.js');
+  if (!v.voiceSupported()) return;
+  const block = document.createElement('div');
+  block.className = 'voice-settings';
+  const voices = await v.britishVoices();
+  const chosen = v.chosenVoiceName() || (voices[0] && voices[0].name) || '';
+  block.innerHTML = `
+    <label class="check"><input type="checkbox" name="voice"${v.voiceOn() ? ' checked' : ''}> Spoken guidance (also the speaker button on each exercise)</label>
+    ${voices.length ? `<label class="field"><span>British voice on this phone</span>
+      <select name="voiceName">${voices.map((x) => `<option value="${x.name.replace(/"/g, '&quot;')}"${x.name === chosen ? ' selected' : ''}>${x.name.replace(/</g, '&lt;')}${x.localService ? '' : ' (online)'}</option>`).join('')}</select></label>
+      <button class="pill-btn" type="button" data-preview>Preview voice</button>
+      <p class="muted small">Android does not say which voices are female; try Preview and pick the one you like.</p>`
+    : '<p class="muted small">No British voice found on this phone. In Android settings, Text-to-speech output, install English (United Kingdom) voice data.</p>'}`;
+  body.appendChild(block);
+  block.querySelector('[name=voice]').addEventListener('change', (e) => v.setVoiceOn(e.target.checked));
+  const sel = block.querySelector('[name=voiceName]');
+  if (sel) sel.addEventListener('change', () => { v.setChosenVoice(sel.value); v.resetVoice(); });
+  const prev = block.querySelector('[data-preview]');
+  if (prev) prev.addEventListener('click', () => v.speak('Get comfortable. Let your shoulders drop, and breathe slowly.', { force: true }));
 }
 
 // ---------- Settings page: collapsible sections under group headings, ----------

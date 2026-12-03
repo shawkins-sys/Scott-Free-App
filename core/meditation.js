@@ -8,6 +8,7 @@
 // bowl at each step change in the timed exercises and a double bowl at the end.
 // The screen is kept on, and timed exercises pause when the app is hidden.
 import { getBreathingSettings, holdScreenOn } from './breathing.js';
+import { speak, stopSpeaking, voiceOn, speakerButton } from './voice.js';
 
 export const EXERCISES = [
   {
@@ -144,6 +145,9 @@ export async function runMeditation(id) {
         </div>
       </div>`;
     document.body.appendChild(el);
+    // Speaker button (Scott, 03/12/2026): reads each step aloud; on or off is
+    // remembered on this phone. Turning it on reads the current step.
+    el.appendChild(speakerButton((on) => { if (on && index >= 0 && !done) say(index, 0); }));
     const roundEl = el.querySelector('.breathe-round');
     const bigEl = el.querySelector('.meditate-big');
     const titleEl = el.querySelector('.meditate-title');
@@ -158,9 +162,14 @@ export async function runMeditation(id) {
     let stepStart = 0;   // performance.now() when the current step began (timed)
     let pausedAt = 0;    // 0 when running
 
-    const close = (delay = 0) => {
+    // What the voice says for a step: its title, then the instruction.
+    const spoken = (step) => `${step.count ? `${step.count} ${step.title.toLowerCase()}` : step.title.replace(":", ".")}. ${step.text}`;
+    const say = (i, delay) => speak(spoken(ex.steps[i]), { delay });
+
+    const close = (delay = 0, { keepVoice = false } = {}) => {
       if (done) return;
       done = true;
+      if (!keepVoice) stopSpeaking();
       cancelAnimationFrame(raf);
       document.removeEventListener('visibilitychange', onHidden);
       setTimeout(() => {
@@ -189,7 +198,10 @@ export async function runMeditation(id) {
         playBowl(ctx, { pitch: 174.6, length: 7 });
         setTimeout(() => playBowl(ctx, { pitch: 174.6, level: 0.7, length: 7 }), 1400);
       }
-      close(2600);
+      // With the voice on, wait for it to finish the closing words.
+      const voice = voiceOn();
+      if (voice) speak('Well done. Take a moment before you carry on.', { delay: 1600 });
+      close(voice ? 6000 : 2600, { keepVoice: true });
     };
 
     const show = (i) => {
@@ -208,6 +220,8 @@ export async function runMeditation(id) {
       // Timed exercises: a bowl at each new step (a lighter, higher one when
       // it is time to tense a muscle group).
       if (i > 0 && timed && ctx) playBowl(ctx, step.tense ? { pitch: 392, level: 0.6, length: 3 } : { pitch: 196 });
+      // Voice a moment after the bowl so they do not overlap.
+      say(i, i > 0 && timed && ctx ? 900 : 300);
     };
 
     // Timed: move on when each step's time is up; the ring empties as it goes.
@@ -232,6 +246,7 @@ export async function runMeditation(id) {
       if (!timed || pausedAt || done) return;
       pausedAt = performance.now();
       cancelAnimationFrame(raf);
+      stopSpeaking();
       pauseBtn.textContent = 'Resume';
       el.classList.add('paused');
     };
@@ -241,6 +256,7 @@ export async function runMeditation(id) {
       pausedAt = 0;
       pauseBtn.textContent = 'Pause';
       el.classList.remove('paused');
+      say(index, 200); // repeat the current step after a pause
       raf = requestAnimationFrame(frame);
     };
     // Leaving the app pauses a timed exercise, so no steps are missed.

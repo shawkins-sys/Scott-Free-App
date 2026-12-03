@@ -1380,3 +1380,15 @@ body.wall .mo-story-title { font-size: 1.15rem; }
 .share-actions .primary-btn { width: 100%; }
 .share-label { margin: 16px 0 8px; }
 .share-lists { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Speaker button on Box breathing and meditation screens (03/12/2026) */
+.voice-btn {
+  position: absolute; top: calc(16px + env(safe-area-inset-top)); right: 16px;
+  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  color: var(--accent); background: color-mix(in srgb, var(--card) 70%, transparent);
+  border: 1px solid var(--border); cursor: pointer; padding: 0;
+}
+.voice-btn.off { color: var(--muted); }
+.voice-btn:active { transform: scale(0.95); }
+.voice-settings { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
+.voice-settings .pill-btn { margin-bottom: 8px; }

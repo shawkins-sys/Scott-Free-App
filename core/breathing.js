@@ -3,6 +3,7 @@
 // each step change (setting in Settings, on by default). Resolves when
 // finished or skipped.
 import { getSettings, updateSettings } from './wellbeing.js';
+import { speak, stopSpeaking, voiceOn, speakerButton } from './voice.js';
 
 const STEPS = ['Breathe in', 'Hold', 'Breathe out', 'Hold'];
 const STEP_MS = 4000;
@@ -72,6 +73,7 @@ export async function runBreathing() {
         <button class="pill-btn breathe-skip" type="button">Skip</button>
       </div>`;
     document.body.appendChild(el);
+    el.appendChild(speakerButton()); // spoken cues on or off (remembered on this phone)
     const roundEl = el.querySelector('.breathe-round');
     const stepEl = el.querySelector('.breathe-step');
     const countEl = el.querySelector('.breathe-count');
@@ -90,6 +92,7 @@ export async function runBreathing() {
       if (done) return;
       done = true;
       cancelAnimationFrame(raf);
+      stopSpeaking();
       el.classList.add('closing');
       releaseScreen();
       setTimeout(() => { el.remove(); resolve(); }, 250);
@@ -98,7 +101,12 @@ export async function runBreathing() {
 
     const frame = (now) => {
       const t = Math.max(0, now - start); // the first frame can be stamped just before start
-      if (t >= total) { stepEl.textContent = 'Well done'; countEl.textContent = ''; setTimeout(finish, 1200); return; }
+      if (t >= total) {
+        stepEl.textContent = 'Well done'; countEl.textContent = '';
+        if (voiceOn()) speak('Well done.');
+        setTimeout(finish, voiceOn() ? 2400 : 1200); // time for the voice to finish
+        return;
+      }
       const stepIndex = Math.floor(t / STEP_MS);      // 0 to 15
       const side = stepIndex % 4;
       const within = (t % STEP_MS) / STEP_MS;          // 0 to 1 along this side
@@ -107,6 +115,7 @@ export async function runBreathing() {
         stepEl.textContent = STEPS[side];
         roundEl.textContent = `Round ${Math.floor(stepIndex / 4) + 1} of ${ROUNDS}`;
         if (canVibrate) navigator.vibrate(side === 0 ? [40, 60, 40] : 50);
+        speak(STEPS[side]); // short spoken cue when the voice is on
       }
       countEl.textContent = String(4 - Math.floor(within * 4));
       const [x1, y1] = CORNERS[side];
