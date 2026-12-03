@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Scott Hub: notification keys</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 640px; margin: 24px auto; padding: 0 16px; color: #1c2533; background: #f4f7fb; }
+  h1 { font-size: 1.3rem; }
+  .box { background: #fff; border: 1px solid #d6dee9; border-radius: 12px; padding: 12px 14px; margin: 14px 0; }
+  code { display: block; word-break: break-all; font-size: 0.9rem; background: #eef2f8; padding: 8px; border-radius: 8px; margin: 6px 0; }
+  button { font: inherit; padding: 10px 16px; border-radius: 999px; border: 0; background: #3b7ddd; color: #fff; }
+  button.copy { background: #e3ebf7; color: #1c2533; padding: 6px 12px; }
+  .warn { color: #8a4b00; }
+</style>
+</head>
+<body>
+<h1>Notification keys for the check-in reminder</h1>
+<p>This page makes a new key pair on this device. Nothing is sent anywhere. Make the keys once only: new keys stop phones that are already switched on from getting reminders until they are switched on again.</p>
+<button id="make" type="button">Make keys</button>
+<div id="out" hidden>
+  <div class="box">
+    <strong>Public key</strong> (Supabase secret <b>VAPID_PUBLIC_KEY</b>, and send this one to Claude)
+    <code id="pub"></code>
+    <button class="copy" type="button" data-copy="pub">Copy</button>
+  </div>
+  <div class="box">
+    <strong>Private key</strong> (Supabase secret <b>VAPID_PRIVATE_KEY</b> only)
+    <code id="priv"></code>
+    <button class="copy" type="button" data-copy="priv">Copy</button>
+    <p class="warn">Never share the private key or paste it into a chat. Close this page once both secrets are saved.</p>
+  </div>
+</div>
+<script>
+  const b64u = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  document.getElementById('make').addEventListener('click', async () => {
+    const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    const pub = new Uint8Array(await crypto.subtle.exportKey('raw', kp.publicKey));
+    const jwk = await crypto.subtle.exportKey('jwk', kp.privateKey);
+    document.getElementById('pub').textContent = b64u(pub);
+    document.getElementById('priv').textContent = jwk.d;
+    document.getElementById('out').hidden = false;
+    document.getElementById('make').hidden = true;
+  });
+  document.addEventListener('click', async (e) => {
+    const id = e.target.dataset && e.target.dataset.copy;
+    if (!id) return;
+    try { await navigator.clipboard.writeText(document.getElementById(id).textContent); e.target.textContent = 'Copied'; }
+    catch { e.target.textContent = 'Select and copy by hand'; }
+  });
+</script>
+</body>
+</html>

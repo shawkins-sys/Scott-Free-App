@@ -16,6 +16,7 @@ import { renderSlideshowSettings } from './slideshow.js';
 import { renderFramingSettings } from './framing.js';
 import { renderTimerSettings } from './timers.js';
 import { renderMorningSettings } from './morning.js';
+import { renderReminderSettings } from './reminder.js';
 import { renderHomeStyleSettings } from './homestyle.js';
 import { isWall, isPhoneDevice } from '../../core/device.js';
 import { getBreathingSettings, saveBreathingSettings } from '../../core/breathing.js';
@@ -310,6 +311,7 @@ const SECTIONS = [
   { id: 'music', group: 'routine', title: 'Morning music', render: renderMusicSettings,
     // Open automatically when coming back from Spotify.
     autoOpen: () => !!sessionStorage.getItem('sf-spotify-return') },
+  { id: 'reminder', group: 'routine', title: 'Check-in reminder', render: renderReminderSettings },
   { id: 'phrases', group: 'routine', title: 'Daily phrases', render: renderPhraseSettings },
   { id: 'habits', group: 'routine', title: 'Habits', render: renderHabitSettings },
   { id: 'timers', group: 'routine', title: 'Timer presets', render: renderTimerSettings },
@@ -332,7 +334,7 @@ export default {
   async render(container) {
     // A wall display has no money settings and no app lock.
     const sections = SECTIONS.filter((sec) => !(isWall() && (sec.id === 'pay' || sec.id === 'lock'))
-      && !(sec.id === 'homestyle' && (isWall() || !isPhoneDevice()))); // Home style: phone only
+      && !((sec.id === 'homestyle' || sec.id === 'reminder') && (isWall() || !isPhoneDevice()))); // phone only
     const secHtml = (sec) => `
       <details class="card set-sec" data-sec="${sec.id}">
         <summary class="set-head">${sec.title}</summary>

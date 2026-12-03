@@ -5,7 +5,7 @@
 // shows the next time the app is opened. Pinned CDN libraries: cache first. Supabase and other
 // APIs are never cached here.
 
-const VERSION = 'sf-v130';
+const VERSION = 'sf-v131';
 const SHELL_CACHE = `${VERSION}-shell`;
 // Pinned library versions never change, so this cache survives app updates.
 const CDN_CACHE = 'sf-cdn';
@@ -57,6 +57,8 @@ const SHELL = [
   './core/breathing.js',
   './core/meditation.js',
   './core/launch.js',
+  './core/push.js',
+  './hubs/settings/reminder.js',
   './core/trends.js',
   './core/weekly.js',
   './core/applock.js',
@@ -103,6 +105,7 @@ const SHELL = [
   './icons/icon-180.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
+  './icons/badge-96.png',
 ];
 
 const CDN_HOSTS = ['cdn.jsdelivr.net', 'esm.sh'];
@@ -166,3 +169,38 @@ async function cacheFirst(req, name = CDN_CACHE) {
   if (res.ok || res.type === 'opaque') cache.put(req, res.clone());
   return res;
 }
+
+// ---------- Check-in reminder (push notifications, 03/12/2026) ----------
+// Pushes arrive with no payload, so the wording lives here. The nudge uses the
+// same tag, so it replaces the first reminder rather than stacking. A payload
+// (JSON { title, body, tag, url }) is accepted for later reminder types.
+self.addEventListener('push', (event) => {
+  let msg = {};
+  try { msg = event.data ? event.data.json() : {}; } catch { msg = {}; }
+  const title = msg.title || 'Morning check-in';
+  event.waitUntil(self.registration.showNotification(title, {
+    body: msg.body || "A minute when you're ready.",
+    icon: './icons/icon-192.png',
+    badge: './icons/badge-96.png',
+    tag: msg.tag || 'checkin',
+    renotify: true,
+    data: { url: msg.url || './?go=checkin&from=reminder' },
+  }));
+});
+
+// Tap: focus the open app (it opens the check-in and records the tap), or
+// open it at the check-in. Dismissing does nothing, so the nudge still comes.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = new URL((event.notification.data && event.notification.data.url) || './', self.registration.scope).href;
+  event.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const win = wins.find((w) => w.url.startsWith(self.registration.scope));
+    if (win) {
+      await win.focus();
+      win.postMessage({ type: 'reminder-tap' });
+      return;
+    }
+    await self.clients.openWindow(url);
+  })());
+});

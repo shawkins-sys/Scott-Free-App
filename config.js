@@ -22,4 +22,8 @@ export const CONFIG = {
 
   // Spotify app client ID for morning music (see docs/SPOTIFY-SETUP.md). Public, safe to commit.
   spotifyClientId: '102353d5634b48e6800a17334780abca',
+
+  // Web Push public (VAPID) key for the check-in reminder. Public by design and
+  // safe to commit. The private key lives only in the Supabase secret VAPID_PRIVATE_KEY.
+  vapidPublicKey: '',
 };

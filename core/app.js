@@ -1,5 +1,6 @@
 // App bootstrap: routing between Home and hubs, hub bar, service worker.
-import { captureLaunch, handleLaunch } from './launch.js';
+import { captureLaunch, handleLaunch, launchCheckin } from './launch.js';
+import { startPush } from './push.js';
 import { CONFIG } from '../config.js';
 import { hubs } from '../registry.js';
 import { icons } from './icons.js';
@@ -322,6 +323,7 @@ requireAuth(view)
     if (checkinsWaiting()) { try { await flushCheckins(); } catch { /* stays waiting */ } }
     window.dispatchEvent(new CustomEvent('sf:checkin-outbox')); // pill shows anything still waiting
     startTimers(); // timers on this device keep counting across pages
+    startPush({ onTap: launchCheckin }); // check-in reminder: tap handling, clears once checked in
     window.addEventListener('hashchange', route);
     // If the app is left open past midnight, start the new day fresh.
     let openDay = todayKey();

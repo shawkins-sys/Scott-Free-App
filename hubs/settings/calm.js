@@ -4,6 +4,7 @@
 
 const DESC = {
   music: 'Playlists and where it plays',
+  reminder: 'Phone notification if not checked in',
   phrases: 'Your own daily lines',
   habits: 'Check-in questions',
   timers: 'Quick start times',

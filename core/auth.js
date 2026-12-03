@@ -143,6 +143,8 @@ export async function requireAuth(root) {
 }
 
 export async function signOut() {
+  // No reminders to a signed-out phone (removes this phone's push subscription).
+  try { const { forgetPush } = await import('./push.js'); await forgetPush(); } catch { /* ignore */ }
   if (supabase) await supabase.auth.signOut();
   location.reload();
 }

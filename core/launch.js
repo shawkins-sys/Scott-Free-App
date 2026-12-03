@@ -9,12 +9,14 @@
 import { getTodayCheckin } from './wellbeing.js';
 import { openOverlay } from './overlay.js';
 import { esc } from './wellbeing.js';
+import { noteReminderTap } from './push.js';
 
 const KEY = 'sf-launch';
 
 export function captureLaunch() {
   const q = new URLSearchParams(location.search);
   const go = q.get('go');
+  if (q.get('from') === 'reminder') noteReminderTap(); // tapped the check-in reminder
   const share = ['share_title', 'share_text', 'share_url'].map((k) => (q.get(k) || '').trim());
   if (!go && !share.some(Boolean)) return;
   const pending = {};
@@ -26,6 +28,12 @@ export function captureLaunch() {
 
 function readPending() { try { return JSON.parse(sessionStorage.getItem(KEY)) || null; } catch { return null; } }
 function clearPending() { try { sessionStorage.removeItem(KEY); } catch { /* ignore */ } }
+
+// A reminder tapped while the app is already open (message from sw.js).
+export function launchCheckin() {
+  try { sessionStorage.setItem(KEY, JSON.stringify({ checkin: true })); } catch { /* ignore */ }
+  handleLaunch();
+}
 
 // Runs after the first route. Waits for today's check-in before acting.
 export async function handleLaunch() {
