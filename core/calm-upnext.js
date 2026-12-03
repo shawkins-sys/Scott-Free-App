@@ -23,7 +23,7 @@ export async function renderUpNext(slot) {
     .filter((x) => x.days >= 0 && x.days <= SOON_DAYS)
     .forEach((x) => due.push(x));
   due.sort((a, b) => a.days - b.days);
-  // Cards grow to fill the gap when there is no Up next card (see .no-upnext in theme.css).
+  // .no-upnext is kept as a hook; the cards no longer change size (2 by 2 grid, 03/12/2026).
   slot.closest('.calm')?.classList.toggle('no-upnext', !due.length);
   if (!due.length) { slot.hidden = true; slot.innerHTML = ''; return; }
   const shown = due.slice(0, MAX_ROWS);
