@@ -60,20 +60,31 @@ function summaryHtml(entry) {
     ${entry.note ? `<p class="note">${esc(entry.note)}</p>` : ''}`;
 }
 
-const state = { month: null }; // 'YYYY-MM', remembered while the app is open
+// History shows a rolling window of 5 weeks, Monday first, ending with this
+// week (Scott, 03/12/2026), so a new month still shows the end of the last.
+// The arrows step a whole window back or forward (never past this week).
+const WEEKS = 5;
+const SHORT = MONTHS.map((x) => x.slice(0, 3));
+const state = { offset: 0 }; // windows back from this week, remembered while the app is open
+const toKey = (t) => new Date(t).toISOString().slice(0, 10);
+const keyMs = (k) => { const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m - 1, d); };
+const DAY = 86400000;
 
 async function renderHistory(card, onToday) {
   const today = todayKey();
-  if (!state.month) state.month = today.slice(0, 7);
-  const [y, m] = state.month.split('-').map(Number);
-  const first = `${y}-${pad(m)}-01`;
-  const next = m === 12 ? `${y + 1}-01-01` : `${y}-${pad(m + 1)}-01`;
-  const daysIn = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  const lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7; // Monday first
+  const t = keyMs(today);
+  const sunday = t + ((7 - new Date(t).getUTCDay()) % 7) * DAY; // end of this week
+  const endMs = sunday - state.offset * WEEKS * 7 * DAY;
+  const startMs = endMs - (WEEKS * 7 - 1) * DAY;
+  const first = toKey(startMs);
+  const last = toKey(endMs);
+  const label = (k) => `${k.slice(8, 10)} ${SHORT[Number(k.slice(5, 7)) - 1]}`;
+  const year = Number(last.slice(0, 4));
+  const heading = `${label(first)} to ${label(last)}${year !== Number(today.slice(0, 4)) || first.slice(0, 4) !== last.slice(0, 4) ? ` ${year}` : ''}`;
 
   card.innerHTML = `<h2 class="card-title">History</h2><p class="muted small">Loading...</p>`;
   let entries;
-  try { entries = await listCheckins(first, next); } catch (err) {
+  try { entries = await listCheckins(first, toKey(endMs + DAY)); } catch (err) {
     console.error(err);
     card.innerHTML = '<h2 class="card-title">History</h2><p class="muted small">History is not available right now.</p>';
     return;
@@ -81,35 +92,36 @@ async function renderHistory(card, onToday) {
   const byDay = new Map(entries.map((e) => [e.day, e]));
 
   const cells = [];
-  for (let i = 0; i < lead; i++) cells.push('<span class="cal-cell empty"></span>');
-  for (let d = 1; d <= daysIn; d++) {
-    const key = `${y}-${pad(m)}-${pad(d)}`;
+  for (let ms = startMs; ms <= endMs; ms += DAY) {
+    const key = toKey(ms);
+    const d = Number(key.slice(8, 10));
     const e = byDay.get(key);
     const mood = e && e.metrics && e.metrics.mood;
-    const cls = ['cal-cell', key === today ? 'today' : '', key > today ? 'future' : '', mood ? `dot-${mood} has` : ''].join(' ');
+    const cls = ['cal-cell', key === today ? 'today' : '', key > today ? 'future' : '', mood ? `dot-${mood} has` : '', d === 1 ? 'first' : ''].join(' ');
+    // The 1st of each month carries a small month name so the change is clear.
+    const text = d === 1 ? `<span class="cal-num">${d}<span class="cal-mon">${SHORT[Number(key.slice(5, 7)) - 1]}</span></span>` : String(d);
     cells.push(e
-      ? `<button class="${cls}" data-day="${key}" aria-label="${dayLabel(key)}, mood ${mood} of 5">${d}</button>`
-      : `<span class="${cls}">${d}</span>`);
+      ? `<button class="${cls}" data-day="${key}" aria-label="${dayLabel(key)} ${formatKey(key)}, mood ${mood} of 5">${text}</button>`
+      : `<span class="${cls}">${text}</span>`);
   }
-  const isCurrent = state.month === today.slice(0, 7);
+  const count = entries.length;
 
   card.innerHTML = `
     <h2 class="card-title">History</h2>
     <div class="period-nav">
-      <button class="icon-btn" data-step="-1" aria-label="Previous month">&lsaquo;</button>
-      <span>${MONTHS[m - 1]} ${y}</span>
-      <button class="icon-btn" data-step="1" aria-label="Next month"${isCurrent ? ' disabled' : ''}>&rsaquo;</button>
+      <button class="icon-btn" data-step="1" aria-label="Previous ${WEEKS} weeks">&lsaquo;</button>
+      <span>${heading}</span>
+      <button class="icon-btn" data-step="-1" aria-label="Next ${WEEKS} weeks"${state.offset === 0 ? ' disabled' : ''}>&rsaquo;</button>
     </div>
     <div class="cal-grid cal-dow">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x) => `<span>${x}</span>`).join('')}</div>
     <div class="cal-grid">${cells.join('')}</div>
     <p class="muted small cal-legend">Colour shows mood: <span class="dot dot-1 mini-dot"></span>1 (low) to <span class="dot dot-5 mini-dot"></span>5 (great).
-      ${entries.length} check-in${entries.length === 1 ? '' : 's'} this month. Tap a day to see it.</p>`;
+      ${count} check-in${count === 1 ? '' : 's'} in these ${WEEKS} weeks. Tap a day to see it.</p>`;
 
   card.onclick = (ev) => {
     const step = ev.target.closest('[data-step]');
     if (step && !step.disabled) {
-      const t = y * 12 + (m - 1) + Number(step.dataset.step);
-      state.month = `${Math.floor(t / 12)}-${pad((t % 12) + 1)}`;
+      state.offset = Math.max(0, state.offset + Number(step.dataset.step));
       renderHistory(card, onToday);
       return;
     }
