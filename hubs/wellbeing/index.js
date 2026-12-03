@@ -198,6 +198,11 @@ export default {
       }));
     };
 
+    // Home screen shortcut "Check in" after today's check-in: open it for editing.
+    let editRequested = false;
+    try { editRequested = sessionStorage.getItem('sf-edit-today') === '1'; sessionStorage.removeItem('sf-edit-today'); } catch { /* ignore */ }
+    if (editRequested) setTimeout(editToday, 300);
+
     // The Today card was removed (Scott, 21/11/2026): tap today in the History
     // calendar to view and edit today's check-in.
     await Promise.all([renderHistory(historyEl, editToday), renderTrends(container.querySelector('#wb-trends')), renderWeekly(container.querySelector('#wb-weekly'))]);

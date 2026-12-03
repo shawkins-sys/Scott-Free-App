@@ -57,6 +57,7 @@ const SHELL = [
   './core/music.js',
   './core/breathing.js',
   './core/meditation.js',
+  './core/launch.js',
   './core/trends.js',
   './core/weekly.js',
   './core/applock.js',

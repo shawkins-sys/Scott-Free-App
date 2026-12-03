@@ -1,4 +1,5 @@
 // App bootstrap: routing between Home and hubs, hub bar, service worker.
+import { captureLaunch, handleLaunch } from './launch.js';
 import { CONFIG } from '../config.js';
 import { hubs } from '../registry.js';
 import { icons } from './icons.js';
@@ -301,6 +302,7 @@ applySavedBackground();
 // Returning from Google sign-in (Photos): take the token out of the address first.
 captureGoogleReturn();
 captureSpotifyReturn();
+captureLaunch(); // home screen shortcut or Share to Scott Hub
 
 // Nothing loads until sign-in with MFA is complete.
 // Sign out also clears this device's app lock; the next sign-in sets a new PIN.
@@ -329,7 +331,8 @@ requireAuth(view)
         route();
       }
     });
-    route();
+    await route();
+    handleLaunch(); // waits for today's check-in before acting
   })
   .catch((err) => {
     console.error(err);

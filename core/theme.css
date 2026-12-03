@@ -1385,3 +1385,9 @@ body.wall .mo-story-title { font-size: 1.15rem; }
 .conv-swap svg { width: 100%; height: 100%; display: block; }
 .conv-result { font-family: var(--serif); font-size: 2rem; font-weight: 500; line-height: 1.2; overflow-wrap: anywhere; }
 .fx-note { margin-top: 14px; }
+
+/* Share to Scott Hub sheet (03/12/2026) */
+.share-preview { margin: 0 0 16px; padding: 12px 14px; border-radius: 14px; background: color-mix(in srgb, var(--card) 70%, transparent); border: 1px solid var(--border); overflow-wrap: anywhere; line-height: 1.45; }
+.share-actions .primary-btn { width: 100%; }
+.share-label { margin: 16px 0 8px; }
+.share-lists { display: flex; flex-wrap: wrap; gap: 8px; }
