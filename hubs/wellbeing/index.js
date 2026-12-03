@@ -65,15 +65,13 @@ function summaryHtml(entry) {
 // in or edited from History; they are marked as filled in later.
 const FILL_DAYS = 7;
 
-// History is the calendar month again (Scott, 03/12/2026, after trying a
-// rolling 5 then 3 week view). From the 1st to the 7th it opens on the
-// previous month, so a new month never opens almost empty; the right arrow
-// shows the new month. From the 8th it opens on the current month.
+// History is the calendar month (Scott, 03/12/2026) and always opens on the
+// current month. The empty boxes before the 1st show the end of the previous
+// month, faded but coloured and tappable, so early days still have context.
 const state = { month: null }; // 'YYYY-MM', remembered while the app is open
 const DAY = 86400000;
 const keyMs = (k) => { const [y, m, d] = k.split('-').map(Number); return Date.UTC(y, m - 1, d); };
 const toKey = (t) => new Date(t).toISOString().slice(0, 10);
-const EARLY_DAYS = 7;
 
 async function renderHistory(card, onToday) {
   // Fill in or edit an earlier day, then redraw History.
@@ -88,12 +86,7 @@ async function renderHistory(card, onToday) {
   };
   const today = todayKey();
   const t = keyMs(today);
-  if (!state.month) {
-    const [ty, tm, td] = today.split('-').map(Number);
-    const back = td <= EARLY_DAYS ? 1 : 0;
-    const n = ty * 12 + (tm - 1) - back;
-    state.month = `${Math.floor(n / 12)}-${pad((n % 12) + 1)}`;
-  }
+  if (!state.month) state.month = today.slice(0, 7);
   const [y, m] = state.month.split('-').map(Number);
   const first = `${y}-${pad(m)}-01`;
   const next = m === 12 ? `${y + 1}-01-01` : `${y}-${pad(m + 1)}-01`;
@@ -102,7 +95,8 @@ async function renderHistory(card, onToday) {
 
   card.innerHTML = `<h2 class="card-title">History</h2><p class="muted small">Loading...</p>`;
   let entries;
-  try { entries = await listCheckins(first, next); } catch (err) {
+  const gridStart = toKey(keyMs(first) - lead * DAY); // Monday before the 1st
+  try { entries = await listCheckins(gridStart, next); } catch (err) {
     console.error(err);
     card.innerHTML = '<h2 class="card-title">History</h2><p class="muted small">History is not available right now.</p>';
     return;
@@ -111,13 +105,16 @@ async function renderHistory(card, onToday) {
   const earliestFill = toKey(t - FILL_DAYS * DAY);
 
   const cells = [];
-  for (let i = 0; i < lead; i++) cells.push('<span class="cal-cell empty"></span>');
-  for (let d = 1; d <= daysIn; d++) {
-    const key = `${y}-${pad(m)}-${pad(d)}`;
+  const keys = [];
+  for (let i = lead; i > 0; i--) keys.push(toKey(keyMs(first) - i * DAY)); // end of last month
+  for (let d = 1; d <= daysIn; d++) keys.push(`${y}-${pad(m)}-${pad(d)}`);
+  for (const key of keys) {
+    const d = Number(key.slice(8, 10));
+    const spill = key < first;
     const e = byDay.get(key);
     const mood = e && e.metrics && e.metrics.mood;
     const fillable = !e && key < today && key >= earliestFill;
-    const cls = ['cal-cell', key === today ? 'today' : '', key > today ? 'future' : '', mood ? `dot-${mood} has` : '', fillable ? 'fillable' : ''].join(' ');
+    const cls = ['cal-cell', key === today ? 'today' : '', key > today ? 'future' : '', mood ? `dot-${mood} has` : '', fillable ? 'fillable' : '', spill ? 'spill' : ''].join(' ');
     cells.push(e
       ? `<button class="${cls}" data-day="${key}" aria-label="${dayLabel(key)}, mood ${mood} of 5">${d}</button>`
       : fillable
