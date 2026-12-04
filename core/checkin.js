@@ -72,7 +72,7 @@ export async function renderCheckinForm(container, options = {}) {
           </div>
         </div>`).join('')}` : ''}
       <label class="field">
-        <span>One good thing that happened yesterday (optional)</span>
+        <span>Notes on yesterday (optional)</span>
         <input type="text" name="note" maxlength="140" autocomplete="off" value="${esc(existing ? existing.note : '')}">
       </label>
       <p class="form-msg" aria-live="polite"></p>

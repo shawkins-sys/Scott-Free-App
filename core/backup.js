@@ -119,7 +119,7 @@ const ukDate = (key) => { const [y, m, d] = String(key).slice(0, 10).split('-');
 export async function wellbeingCsv(checkins) {
   const habits = await getHabits(); // includes turned-off habits, so old answers keep their column
   const head = ['Date', ...METRICS.map((m) => `${m.label} (1 to 5)`), 'Hours slept', 'Exercised yesterday',
-    ...habits.map((h) => h.label), 'One good thing'];
+    ...habits.map((h) => h.label), 'Notes on yesterday'];
   const rows = [...checkins].sort((a, b) => (a.day < b.day ? -1 : 1)).map((c) => [
     ukDate(c.day),
     ...METRICS.map((m) => (c.metrics || {})[m.key] ?? ''),
