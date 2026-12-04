@@ -45,6 +45,12 @@ function keyBytes(b64u) {
   return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 }
 
+function sameKey(buf, bytes) {
+  if (!buf) return true; // browser does not say: keep the subscription
+  const a = new Uint8Array(buf);
+  return a.length === bytes.length && a.every((x, i) => x === bytes[i]);
+}
+
 async function currentSub() {
   const reg = await navigator.serviceWorker.ready;
   return reg.pushManager.getSubscription();
@@ -53,7 +59,10 @@ async function currentSub() {
 // True when this phone has a subscription saved.
 export async function reminderOnHere() {
   if (pushSupport() !== 'ok') return false;
-  try { return !!(await currentSub()); } catch { return false; }
+  try {
+    const sub = await currentSub();
+    return !!sub && sameKey(sub.options && sub.options.applicationServerKey, keyBytes(CONFIG.vapidPublicKey));
+  } catch { return false; }
 }
 
 // Switch on: ask permission (needs the tap), subscribe, save the row.
@@ -66,6 +75,12 @@ export async function turnOn() {
   try {
     const reg = await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
+    // Signed up with an older key (keys replaced): sign up again with the current one.
+    if (sub && !sameKey(sub.options && sub.options.applicationServerKey, keyBytes(CONFIG.vapidPublicKey))) {
+      await supabase.from('push_subscriptions').delete().eq('endpoint', sub.endpoint);
+      await sub.unsubscribe();
+      sub = null;
+    }
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(CONFIG.vapidPublicKey) });
     const j = sub.toJSON();
     const { error } = await supabase.from('push_subscriptions').upsert(
