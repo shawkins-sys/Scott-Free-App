@@ -87,6 +87,7 @@ const SHELL = [
   './hubs/plan/units.js',
   './hubs/plan/currency.js',
   './hubs/settings/timers.js',
+  './hubs/settings/exercise.js',
   './hubs/settings/index.js',
   './hubs/settings/music.js',
   './hubs/settings/phrases.js',
