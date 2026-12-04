@@ -50,8 +50,10 @@ export async function vapidHeader(endpoint: string, pub: string, priv: string, s
 
 // Sends one push with no payload. Returns the push service's status code.
 export async function sendPush(endpoint: string, opts: { ttl?: number } = {}) {
-  const pub = Deno.env.get('VAPID_PUBLIC_KEY') ?? '';
-  const priv = Deno.env.get('VAPID_PRIVATE_KEY') ?? '';
+  // Pasted secrets can carry quotes, spaces or line breaks: keep only key characters.
+  const clean = (v: string | undefined) => (v ?? '').replace(/[^A-Za-z0-9_-]/g, '');
+  const pub = clean(Deno.env.get('VAPID_PUBLIC_KEY'));
+  const priv = clean(Deno.env.get('VAPID_PRIVATE_KEY'));
   if (!pub || !priv) return 0; // keys not set
   const res = await fetch(endpoint, {
     method: 'POST',
