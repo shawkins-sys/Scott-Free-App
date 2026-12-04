@@ -8,6 +8,46 @@
 // timings and routine data stay as they are. Unknown ids show the standing
 // placeholder, so a routine never breaks for a missing drawing.
 
+// ---- geometry ----
+const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const mul = (a, k) => [a[0] * k, a[1] * k];
+const unit = (a) => mul(a, 1 / (Math.hypot(a[0], a[1]) || 1));
+const lerp = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+const P = (p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
+const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
+const attrs = (o) => Object.entries(o).map(([k, v]) => `${k}="${v}"`).join(' ');
+const el = (tag, o) => `<${tag} ${attrs(o)}/>`;
+const circle = (c, r, o) => el('circle', { cx: c[0].toFixed(1), cy: c[1].toFixed(1), r, ...o });
+
+// A tapered limb, rounded at both ends: radius r1 at a, r2 at b.
+function capsule(a, b, r1, r2) {
+  const u = unit(sub(b, a)), n = [-u[1], u[0]];
+  const p1 = add(a, mul(n, r1)), p2 = add(b, mul(n, r2)), p3 = sub(b, mul(n, r2)), p4 = sub(a, mul(n, r1));
+  return `M${P(p1)}L${P(p2)}A${r2},${r2} 0 0 0 ${P(p3)}L${P(p4)}A${r1},${r1} 0 0 0 ${P(p1)}Z`;
+}
+const shape = (d, fill, o = {}) => el('path', { d, fill, ...o });
+
+// Pose helpers for building moves (angles in degrees: 0 right, 90 down).
+const L = { torso: 50, neck: 17, upper: 27, fore: 25, thigh: 40, shin: 38, foot: 12 };
+const dir = (deg) => [Math.cos((deg * Math.PI) / 180), Math.sin((deg * Math.PI) / 180)];
+const go = (p, deg, len) => add(p, mul(dir(deg), len));
+// The middle joint (elbow or knee) between a and b; side 1 or -1 picks the bend.
+function ik(a, b, l1, l2, side) {
+  const d = sub(b, a), dist = Math.min(Math.hypot(d[0], d[1]), l1 + l2 - 0.01);
+  const x = (dist * dist + l1 * l1 - l2 * l2) / (2 * dist);
+  const h = Math.sqrt(Math.max(0, l1 * l1 - x * x));
+  const u = unit(d), n = [-u[1], u[0]];
+  return add(add(a, mul(u, x)), mul(n, h * side));
+}
+const elbow = (s, w, side) => ik(s, w, L.upper, L.fore, side);
+const knee = (h, f, side) => ik(h, f, L.thigh, L.shin, side);
+// Spine middle: half way, pushed out sideways by `bend` (positive bends to the left of s to h).
+const spine = (s, h, bend = 0) => { const u = unit(sub(h, s)); return add(lerp(s, h, 0.5), mul([-u[1], u[0]], bend)); };
+// A straight body from shoulder to ankle (plank line).
+const plankLine = (s, f) => ({ h: lerp(s, f, 50 / 128), k: lerp(s, f, 90 / 128), m: lerp(s, f, 25 / 128) });
+const loop = (a, b, at = 0.5) => [{ t: 0, p: a }, { t: at, p: b }, { t: 1, p: a }];
+
 // Figure colours (the same in light and dark; the room follows the theme).
 const C = {
   skin: '#f0bf98', skinFar: '#d39c76', shirt: '#3f8f7a', shirtFar: '#2c6b5b',
@@ -48,6 +88,84 @@ const FIGURES = {
       return [{ t: 0, p: rest }, { t: 0.35, p: lean }, { t: 0.75, p: lean }, { t: 1, p: rest }];
     })(),
   },
+  // ---- Day A, drawn 04/12/2026 (Phase 2, batch 1) ----
+  armcircles: (() => {
+    const base = { h: [120, 40], s: [120, -10], m: [120, 15], hd: [121, -27], k: [124, 77], f: [126, 113], t: [138, 117], k2: [115, 77], f2: [113, 113], t2: [125, 117] };
+    // Big forward circles: down, forward, up, back, down.
+    const angles = [90, 45, 0, -45, -90, -135, -180, -225, -270];
+    return { kind: 'rig', view: '0 -68 240 196', front: 1, muscles: ['delt'], frames: angles.map((a, i) => ({
+      t: i / 8, p: { ...base, e: go(base.s, a, L.upper), w: go(base.s, a, L.upper + L.fore), e2: go(base.s, a, L.upper - 3), w2: go(base.s, a, L.upper + L.fore - 4) },
+    })) };
+  })(),
+  'pressup-incline': (() => {
+    const f = [139, 112], w = [46, 66];
+    const pose = (deg, side) => {
+      const sh = go(f, deg, 128), b = plankLine(sh, f);
+      return { s: sh, ...b, f, hd: go(sh, deg, L.neck), w, e: elbow(sh, w, side), t: [129, 117] };
+    };
+    return { kind: 'rig', view: '0 -30 240 158', front: -1, prop: 'bench', muscles: ['chest', 'delt', 'tricep'], frames: [{ t: 0, p: pose(228.6, -1) }, { t: 0.62, p: pose(213, -1) }, { t: 1, p: pose(228.6, -1) }] };
+  })(),
+  'pressup-knees': (() => {
+    const k = [126, 113], w = [50, 117];
+    const pose = (deg) => {
+      const sh = go(k, deg, 90), h = lerp(sh, k, 50 / 90);
+      return { s: sh, h, m: lerp(sh, h, 0.5), k, f: [158, 95], t: [167, 90], hd: go(sh, deg, L.neck), w, e: elbow(sh, w, 1) };
+    };
+    return { kind: 'rig', view: LYING, front: -1, muscles: ['chest', 'delt', 'tricep'], frames: [{ t: 0, p: pose(212.2) }, { t: 0.62, p: pose(188) }, { t: 1, p: pose(212.2) }] };
+  })(),
+  ...(() => {
+    // Pike: hands and feet planted, hips high. Partial and full pike press-ups lower the head.
+    const w = [48, 117];
+    const hold = (fx) => {
+      const f = [fx, 113], h = ik(w, f, 102, 78, -1), sh = lerp(w, h, 52 / 102);
+      return { w, f, t: [fx - 9, 118], h, s: sh, m: lerp(sh, h, 0.5), k: lerp(h, f, 40 / 78), e: lerp(sh, w, 0.52), hd: add(go(sh, Math.atan2(w[1] - sh[1], w[0] - sh[0]) * 180 / Math.PI, 12), [7, 2]) };
+    };
+    const up = hold(150);
+    const press = (dist) => {
+      const sh = ik(w, up.h, dist, 50, -1);
+      const a = Math.atan2(sh[1] - up.h[1], sh[0] - up.h[0]) * 180 / Math.PI;
+      return { ...up, s: sh, m: lerp(sh, up.h, 0.5), e: elbow(sh, w, 1), hd: go(sh, a + 20, 15) };
+    };
+    const fig = (frames) => ({ kind: 'rig', view: '0 -12 240 140', front: -1, muscles: ['delt', 'tricep'], frames });
+    return {
+      pike: fig(loop(up, hold(146))),
+      'pike-partial': fig([{ t: 0, p: up }, { t: 0.62, p: press(36) }, { t: 1, p: up }]),
+      'pike-press': fig([{ t: 0, p: up }, { t: 0.62, p: press(21) }, { t: 1, p: up }]),
+    };
+  })(),
+  planktaps: (() => {
+    const sh = [50, 66], f = [168, 112], b = plankLine(sh, f);
+    const down = { s: sh, ...b, f, t: [159, 118], hd: [34, 59], w: [50, 117], e: [50, 92], w2: [54, 115], e2: [53, 90] };
+    const nearTap = { ...down, w: [57, 73], e: elbow(sh, [57, 73], -1) };
+    const farTap = { ...down, w2: [60, 70], e2: elbow([53, 64], [60, 70], -1) };
+    return { kind: 'rig', view: LYING, front: -1, muscles: ['delt', 'chest'], frames: [
+      { t: 0, p: down }, { t: 0.25, p: nearTap }, { t: 0.5, p: down }, { t: 0.75, p: farTap }, { t: 1, p: down }] };
+  })(),
+  ...(() => {
+    // Tricep dips: hands on the front edge of a chair or bed, behind the hips.
+    const w = [58, 64];
+    const pose = (sy, f, t) => {
+      const sh = [68, sy], h = [70, sy + 50];
+      return { s: sh, h, m: lerp(sh, h, 0.5), hd: go(sh, -86, L.neck), w, e: elbow(sh, w, 1), f, t, k: knee(h, f, -1) };
+    };
+    const fig = (f, t) => ({ kind: 'rig', view: '0 -30 240 158', front: 1, prop: 'chair', muscles: ['tricep', 'delt'],
+      frames: [{ t: 0, p: pose(12, f, t) }, { t: 0.62, p: pose(36, f, t) }, { t: 1, p: pose(12, f, t) }] });
+    return { 'dips-bent': fig([112, 113], [124, 117]), 'dips-straight': fig([142, 112], [150, 104]) };
+  })(),
+  threadneedle: (() => {
+    const base = { s: [55, 69], h: [105, 74], m: [80, 70], k: [105, 113], f: [143, 113], t: [152, 117], w: [55, 117], e: [55, 93] };
+    const open = { ...base, hd: [39, 60], w2: [60, 16], e2: [58, 42] };
+    const sh = [62, 96];
+    const thread = { ...base, s: sh, m: spine(sh, base.h, -4), hd: [46, 106], e: elbow(sh, base.w, 1), w2: [112, 112], e2: [88, 106] };
+    return { kind: 'rig', view: '0 0 240 128', front: -1, muscles: ['back', 'delt'], frames: [
+      { t: 0, p: open }, { t: 0.4, p: thread }, { t: 0.7, p: thread }, { t: 1, p: open }] };
+  })(),
+  childpose: (() => {
+    const out = { h: [128, 96], k: [95, 113], f: [133, 114], t: [146, 116], s: [79, 106], hd: [62, 109], e: [55, 112], w: [30, 114] };
+    const inh = { ...out, s: [80, 103], hd: [63, 107], e: [56, 111] };
+    out.m = spine(out.s, out.h, 1.5); inh.m = spine(inh.s, inh.h, 4);
+    return { kind: 'rig', view: LYING, front: -1, muscles: ['back'], frames: loop(out, inh, 0.45) };
+  })(),
   // Placeholder for moves not drawn yet: standing tall, breathing gently.
   stand: {
     kind: 'rig', view: STANDING, front: 1, muscles: [],
@@ -61,25 +179,6 @@ const FIGURES = {
 
 export const hasFigure = (id) => !!FIGURES[id];
 
-// ---- geometry ----
-const add = (a, b) => [a[0] + b[0], a[1] + b[1]];
-const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
-const mul = (a, k) => [a[0] * k, a[1] * k];
-const unit = (a) => mul(a, 1 / (Math.hypot(a[0], a[1]) || 1));
-const lerp = (a, b, u) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
-const P = (p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`;
-const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
-const attrs = (o) => Object.entries(o).map(([k, v]) => `${k}="${v}"`).join(' ');
-const el = (tag, o) => `<${tag} ${attrs(o)}/>`;
-const circle = (c, r, o) => el('circle', { cx: c[0].toFixed(1), cy: c[1].toFixed(1), r, ...o });
-
-// A tapered limb, rounded at both ends: radius r1 at a, r2 at b.
-function capsule(a, b, r1, r2) {
-  const u = unit(sub(b, a)), n = [-u[1], u[0]];
-  const p1 = add(a, mul(n, r1)), p2 = add(b, mul(n, r2)), p3 = sub(b, mul(n, r2)), p4 = sub(a, mul(n, r1));
-  return `M${P(p1)}L${P(p2)}A${r2},${r2} 0 0 0 ${P(p3)}L${P(p4)}A${r1},${r1} 0 0 0 ${P(p1)}Z`;
-}
-const shape = (d, fill, o = {}) => el('path', { d, fill, ...o });
 
 function poseAt(fig, phase) {
   const fr = fig.frames;
@@ -170,15 +269,21 @@ function room(fig) {
   } else {
     s += '<rect x="14" y="115.5" width="212" height="5" rx="2.5" class="ex-mat"/><rect x="14" y="119" width="212" height="1.6" rx=".8" class="ex-mat-edge"/>';
   }
+  // Worktop or bed edge (incline press-ups), chair (dips).
+  if (fig.prop === 'bench') s += '<rect x="4" y="70" width="58" height="44" rx="3" class="ex-door" opacity=".55"/><rect x="2" y="64" width="62" height="7" rx="2.5" class="ex-door"/>';
+  if (fig.prop === 'chair') s += '<rect x="16" y="20" width="6" height="48" rx="2" class="ex-door"/><rect x="16" y="66" width="48" height="6" rx="2.5" class="ex-door"/><rect x="18" y="70" width="4" height="44" class="ex-door"/><rect x="56" y="70" width="4" height="44" class="ex-door"/>';
   return s;
 }
 
 // Puts the figure for `id` into `container`. frame(phase) redraws it.
-export function mountFigure(container, id) {
+// `mirror` flips it for the second side of a one-sided move.
+export function mountFigure(container, id, { mirror = false } = {}) {
   const fig = FIGURES[id] || FIGURES.stand;
   if (fig.kind !== 'rig') throw new Error(`Unknown figure kind ${fig.kind}`);
-  container.innerHTML = `<svg class="ex-svg" viewBox="${fig.view}" aria-hidden="true">${room(fig)}<g></g></svg>`;
-  const g = container.querySelector('g');
+  const [vx, , vw] = fig.view.split(' ').map(Number);
+  const flip = mirror ? ` transform="translate(${2 * vx + vw} 0) scale(-1 1)"` : '';
+  container.innerHTML = `<svg class="ex-svg" viewBox="${fig.view}" aria-hidden="true"><g${flip}>${room(fig)}<g data-fig></g></g></svg>`;
+  const g = container.querySelector('[data-fig]');
   let last = -1;
   const frame = (phase) => {
     const ph = Math.round((((phase % 1) + 1) % 1) * 600) / 600; // skip redraws that would not show

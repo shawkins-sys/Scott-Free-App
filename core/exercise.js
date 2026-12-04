@@ -66,7 +66,7 @@ export async function runExercise(routineId) {
         <p class="meditate-text ex-text"></p>
         <div class="meditate-actions">
           <button class="pill-btn" type="button" data-pause>Pause</button>
-          <button class="pill-btn" type="button" data-next>Next move</button>
+          <button class="pill-btn" type="button" data-next>Skip move</button>
           <button class="pill-btn breathe-skip" type="button" data-skip>End</button>
         </div>
         <div class="ex-end" hidden></div>
@@ -82,11 +82,12 @@ export async function runExercise(routineId) {
     let figure = null, figureFor = '';
     let workTime = 0; // seconds of work so far in the current move (keeps the reps flowing across sets)
 
-    const showFigure = (anim) => {
-      if (figureFor === anim) return;
+    const showFigure = (anim, mirror = false) => {
+      const key = `${anim}|${mirror}`;
+      if (figureFor === key) return;
       if (figure) figure.destroy();
-      figure = mountFigure(stageEl, anim);
-      figureFor = anim;
+      figure = mountFigure(stageEl, anim, { mirror });
+      figureFor = key;
     };
 
     // What the voice says at the start of a part.
@@ -128,7 +129,7 @@ export async function runExercise(routineId) {
       roundEl.textContent = `Move ${p.mi + 1} of ${moves.length}${m.sets > 1 ? `, set ${p.set} of ${m.sets}` : ''}`;
       el.classList.toggle('resting', p.kind === 'rest');
       if (p.kind === 'work') {
-        showFigure(m.anim);
+        showFigure(m.anim, p.side === 'second');
         kindEl.textContent = p.side === 'first' ? 'First side' : p.side === 'second' ? 'Second side' : 'Work';
         titleEl.textContent = m.name;
         textEl.textContent = m.cue;
@@ -230,7 +231,7 @@ export async function runExercise(routineId) {
       announce(index, 200);
       raf = requestAnimationFrame(frame);
     };
-    // Jump to the start of the next move (does not stop the session counting).
+    // Skip move: jump to the start of the next move (the session still counts).
     const nextMove = () => {
       if (done) return;
       const cur = parts[index].mi;
