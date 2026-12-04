@@ -2,8 +2,8 @@
 // Phase 1: action "test" sends one notification to this phone.
 // Phase 2 adds the scheduled run.
 //
-// Secrets: VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY (base64url, from the key
-// page in tools/vapid-keys.html). Optional VAPID_SUBJECT (mailto: or https:).
+// Secret: VAPID_PRIVATE_KEY (43 characters, from tools/vapid-keys.html). The
+// public key is in PUBLIC_KEY below. Optional VAPID_SUBJECT (mailto: or https:).
 // Deploy with Verify JWT off: this function checks the user and aal2 itself.
 //
 // Pushes carry no payload: the service worker shows the wording itself, so no
@@ -26,17 +26,47 @@ export function bytesToB64u(b: Uint8Array): string {
 const textB64u = (t: string) => bytesToB64u(new TextEncoder().encode(t));
 
 // ---------- VAPID (RFC 8292): ES256 JWT signed with the private key ----------
-let signingKey: CryptoKey | null = null;
+// The public key is public by design, so it lives here (same as config.js
+// vapidPublicKey). Only the private key is a secret. Keep the two in step.
+export const PUBLIC_KEY = 'BDULGF4hyh1GZ3hk45CsdGaeokfuAQQf4DsWi2XHarroQ_lqHTsy6p-uHMR2njn9fg3jDaSuIt1gIZgjFvTIGpE';
 
+// Pasted secrets can carry quotes, spaces or line breaks: keep only key characters.
+const clean = (v: string | undefined) => (v ?? '').replace(/[^A-Za-z0-9_-]/g, '');
+
+// The private key (43 characters) from VAPID_PRIVATE_KEY, or from
+// VAPID_PUBLIC_KEY if the two were saved the wrong way round.
+export function privateKeyFromEnv(): string {
+  for (const name of ['VAPID_PRIVATE_KEY', 'VAPID_PUBLIC_KEY']) {
+    const v = clean(Deno.env.get(name));
+    if (v.length === 43) return v;
+  }
+  return '';
+}
+
+let signingKey: CryptoKey | null = null;
+let signingFor = '';
+
+// Imports the private key and checks it belongs to PUBLIC_KEY.
+// Throws Error('badkey') or Error('mismatch').
 async function vapidKey(pub: string, priv: string): Promise<CryptoKey> {
-  if (signingKey) return signingKey;
+  if (signingKey && signingFor === pub + priv) return signingKey;
   const p = b64uToBytes(pub);
-  if (p.length !== 65 || p[0] !== 4) throw new Error('VAPID_PUBLIC_KEY is not a P-256 public key');
-  signingKey = await crypto.subtle.importKey('jwk', {
-    kty: 'EC', crv: 'P-256', d: priv,
-    x: bytesToB64u(p.slice(1, 33)), y: bytesToB64u(p.slice(33, 65)), ext: true,
-  }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
-  return signingKey;
+  let key: CryptoKey;
+  try {
+    key = await crypto.subtle.importKey('jwk', {
+      kty: 'EC', crv: 'P-256', d: priv,
+      x: bytesToB64u(p.slice(1, 33)), y: bytesToB64u(p.slice(33, 65)), ext: true,
+    }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  } catch (err) { console.error('VAPID private key could not be read', err); throw new Error('badkey'); }
+  const probe = new TextEncoder().encode('scott-hub');
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, probe);
+  const verifyKey = await crypto.subtle.importKey('raw', p, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+  if (!(await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, verifyKey, sig, probe))) {
+    console.error('VAPID private key does not match the public key in this function');
+    throw new Error('mismatch');
+  }
+  signingKey = key; signingFor = pub + priv;
+  return key;
 }
 
 export async function vapidHeader(endpoint: string, pub: string, priv: string, subject: string) {
@@ -48,28 +78,22 @@ export async function vapidHeader(endpoint: string, pub: string, priv: string, s
   return `vapid t=${unsigned}.${bytesToB64u(sig)}, k=${pub}`;
 }
 
-// Sends one push with no payload. Returns the push service's status code.
+// Sends one push with no payload. Returns the push service's status code,
+// or 0 when no private key is saved. Throws Error('badkey' | 'mismatch').
 export async function sendPush(endpoint: string, opts: { ttl?: number } = {}) {
-  // Pasted secrets can carry quotes, spaces or line breaks: keep only key characters.
-  const clean = (v: string | undefined) => (v ?? '').replace(/[^A-Za-z0-9_-]/g, '');
-  let pub = clean(Deno.env.get('VAPID_PUBLIC_KEY'));
-  let priv = clean(Deno.env.get('VAPID_PRIVATE_KEY'));
-  // The public key is 87 characters, the private 43. Accept them either way round.
-  if (pub.length === 43 && priv.length === 87) [pub, priv] = [priv, pub];
-  if (pub.length !== 87 || priv.length !== 43) {
-    console.error(`VAPID key lengths wrong: public ${pub.length} (needs 87), private ${priv.length} (needs 43)`);
-  }
-  if (!pub || !priv) return 0; // keys not set
+  const priv = privateKeyFromEnv();
+  if (!priv) return 0;
   const res = await fetch(endpoint, {
     method: 'POST',
     headers: {
-      Authorization: await vapidHeader(endpoint, pub, priv, Deno.env.get('VAPID_SUBJECT') || SUBJECT_DEFAULT),
+      Authorization: await vapidHeader(endpoint, PUBLIC_KEY, priv, Deno.env.get('VAPID_SUBJECT') || SUBJECT_DEFAULT),
       TTL: String(opts.ttl ?? 3600),
       Urgency: 'high',
       'Content-Length': '0',
     },
   });
-  await res.body?.cancel();
+  if (!res.ok) console.error(`Push service answered ${res.status}: ${(await res.text()).slice(0, 300)}`);
+  else await res.body?.cancel();
   return res.status;
 }
 
@@ -114,7 +138,7 @@ if (import.meta.main) Deno.serve(async (req) => {
   const userId = userData.user.id;
 
   if (body.action === 'test') {
-    if (!Deno.env.get('VAPID_PUBLIC_KEY') || !Deno.env.get('VAPID_PRIVATE_KEY')) return json({ result: 'notset' });
+    if (!privateKeyFromEnv()) return json({ result: 'notset' });
     // Only this user's own subscription for the endpoint the phone sent.
     const { data: sub } = await admin.from('push_subscriptions').select('id, endpoint')
       .eq('user_id', userId).eq('endpoint', body.endpoint ?? '').maybeSingle();
@@ -127,6 +151,8 @@ if (import.meta.main) Deno.serve(async (req) => {
       }
       return json({ result: status >= 200 && status < 300 ? 'ok' : 'error', status });
     } catch (err) {
+      const reason = err instanceof Error ? err.message : '';
+      if (reason === 'badkey' || reason === 'mismatch') return json({ result: reason });
       console.error(err);
       return json({ result: 'error' });
     }

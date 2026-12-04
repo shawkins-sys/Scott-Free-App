@@ -416,3 +416,4 @@ Brief: `claude/scott-free-build-prompt.md` (v2, with section 14 addendum) in the
 - (04/12/2026, Scott) VAPID public key added to `config.js` `vapidPublicKey`; check-in reminder switch now usable on the phone. sw.js VERSION sf-v140.
 - (04/12/2026, Scott) New notification key pair (the first private key was not saved). `config.js` key replaced. `core/push.js`: a phone signed up with an older key shows the switch as off, and switching on removes the old sign-up and signs up again with the current key. sw.js VERSION sf-v141.
 - (04/12/2026) Third notification key pair; `config.js` key replaced. sw.js VERSION sf-v142.
+- (04/12/2026) Push function: public key held in the function (`PUBLIC_KEY`, keep in step with config.js); only `VAPID_PRIVATE_KEY` is needed (found in either secret by length); checks the private key matches and the test returns badkey or mismatch, shown in Settings in plain words; push service refusals logged. sw.js VERSION sf-v143.

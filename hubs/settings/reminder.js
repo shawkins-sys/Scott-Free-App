@@ -77,7 +77,9 @@ export async function renderReminderSettings(body) {
     const res = await sendTest();
     btn.disabled = false;
     if (res === 'ok') say('Test sent. It should arrive in a few seconds.');
-    else if (res === 'notset') say('The notification keys are not set on the server yet.', true);
+    else if (res === 'notset') say('The private notification key is not saved in Supabase yet (VAPID_PRIVATE_KEY).', true);
+    else if (res === 'badkey') say('The private notification key saved in Supabase is not a valid key. Paste it again from the key page.', true);
+    else if (res === 'mismatch') say('The private notification key in Supabase belongs to a different key pair. Paste the private key from the latest key page.', true);
     else if (res === 'gone' || res === 'nosub') { on = false; draw(); say('This phone needs switching on again.', true); }
     else say('The test could not be sent. Please try again.', true);
   });
