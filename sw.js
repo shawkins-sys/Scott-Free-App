@@ -5,7 +5,7 @@
 // shows the next time the app is opened. Pinned CDN libraries: cache first. Supabase and other
 // APIs are never cached here.
 
-const VERSION = 'sf-v154';
+const VERSION = 'sf-v155';
 const SHELL_CACHE = `${VERSION}-shell`;
 // Pinned library versions never change, so this cache survives app updates.
 const CDN_CACHE = 'sf-cdn';
@@ -66,6 +66,7 @@ const SHELL = [
   './assets/exercise/armcircles.webp',
   './assets/exercise/catcow.webp',
   './assets/exercise/chestopener.webp',
+  './assets/exercise/ceilingreach.webp',
   './core/voice.js',
   './core/launch.js',
   './core/push.js',

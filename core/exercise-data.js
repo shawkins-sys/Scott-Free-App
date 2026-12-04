@@ -43,7 +43,8 @@ export const ROUTINES = {
       ] },
       // Replaced the doorway chest stretch (Scott, 04/12/2026): it could not be animated clearly side-on.
       { key: 'chestopener', name: 'Behind-back chest opener', cue: 'Stand tall and clasp your hands behind you. Squeeze your shoulder blades together and gently lift your arms.', anim: 'chestopener', work: 60, tempo: 6 },
-      { key: 'threadneedle', name: 'Thread the needle', cue: 'On hands and knees. Slide one arm under your body and rest that shoulder down.', anim: 'threadneedle', work: 30, sides: true, tempo: 8 },
+      // Replaced thread the needle (Scott, 04/12/2026): it could not be animated clearly.
+      { key: 'ceilingreach', name: 'All-fours reach to the ceiling', cue: 'On hands and knees. Reach one arm up to the ceiling, turning your chest and head to follow it, then bring it back down.', anim: 'ceilingreach', work: 30, sides: true, tempo: 6 },
       { key: 'childpose', name: "Child's pose", cue: 'Knees wide, sit back on your heels, arms long. Breathe slowly.', anim: 'childpose', work: 75, tempo: 8 },
     ],
   },

@@ -276,6 +276,8 @@ const FRAMES = {
   catcow: { src: 'catcow.webp', cols: 6, rows: 6, count: 36, w: 640, h: 360 },
   // 04/12/2026: Gemini GIF from Scott, behind-back chest opener (replaced the doorway stretch), 30 frames.
   chestopener: { src: 'chestopener.webp', cols: 6, rows: 5, count: 30, w: 640, h: 360 },
+  // 04/12/2026: reach-up part of a Gemini GIF from Scott (frames 0 to 10, hold, back down), 24 frames.
+  ceilingreach: { src: 'ceilingreach.webp', cols: 6, rows: 4, count: 24, w: 640, h: 360 },
 };
 
 export const hasFigure = (id) => !!FIGURES[id] || !!FRAMES[id];
