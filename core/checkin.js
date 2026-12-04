@@ -2,6 +2,8 @@
 // Wellbeing hub to edit today's entry.
 import { METRICS, saveCheckin, getLastCheckin, esc, levelOf } from './wellbeing.js';
 import { getHabits, activeHabits } from './habits.js';
+import { exercisedDayBefore } from './exercise-data.js';
+import { todayKey } from './date.js';
 
 const HOURS_MIN = 0;
 const HOURS_MAX = 14;
@@ -20,6 +22,8 @@ export async function renderCheckinForm(container, options = {}) {
   const existing = options.existing || null;
   const values = { ...(existing ? existing.metrics : {}) };
   let exercised = existing ? existing.exercised : null;
+  // Morning exercises (sf-v145): a session finished the day before ticks Exercise.
+  if (!existing) { try { if (await exercisedDayBefore(options.day || todayKey())) exercised = true; } catch { /* leave unset */ } }
   let hours = existing && existing.hours_slept != null ? Number(existing.hours_slept) : null;
   const habits = activeHabits(await getHabits());
   const habitVals = { ...((existing && existing.habits) || {}) };

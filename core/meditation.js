@@ -80,7 +80,7 @@ export async function getChimeSetting() {
 // (no audio file), played at each step change in the timed exercises so the
 // change is clear with eyes closed. Inharmonic partials with a slow fade and a
 // slight beat give the bowl sound. `pitch` in Hz; `level` 0 to 1.
-function playBowl(ctx, { pitch = 196, level = 1, length = 5 } = {}) {
+export function playBowl(ctx, { pitch = 196, level = 1, length = 5 } = {}) {
   if (!ctx) return;
   if (ctx.state === 'suspended') ctx.resume().catch(() => {});
   const now = ctx.currentTime + 0.03;

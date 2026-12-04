@@ -1,0 +1,150 @@
+// Morning exercises: routines, levels and saved progress (Scott, 04/12/2026).
+// Plan: claude/FUTURE-UPDATES.md item 10. Two 10 minute bodyweight routines
+// that alternate by completed session, so a missed day never skips one.
+//
+// Routines are plain data so moves can be changed easily. A move:
+//   key     id used for saved levels
+//   name    shown and spoken
+//   cue     one short instruction, shown and spoken
+//   anim    figure id in core/exercise-figures.js (undrawn ids show a placeholder)
+//   work    seconds of work per set (per side when `sides`)
+//   rest    seconds of rest after each set (0 for none)
+//   sets    number of sets (default 1)
+//   sides   true: work is done once per side, with no rest between sides
+//   tempo   seconds per rep or breath; the figure moves at this pace
+//   levels  strength moves only: [level 1, level 2, level 3], each overriding
+//           any of the fields above. The session stays 10 minutes at every level.
+// Saved in settings.data.exercise, with a copy on this device (`sf-exercise`).
+import { getSettings, updateSettings } from './wellbeing.js';
+import { todayKey } from './date.js';
+
+export const ROUTINES = {
+  A: {
+    id: 'A', title: 'Push and open up', short: 'Day A',
+    moves: [
+      { key: 'armcircles', name: 'Shoulder rolls and arm circles', cue: 'Roll your shoulders back a few times, then make slow, big circles with your arms.', anim: 'armcircles', work: 60, tempo: 4 },
+      { key: 'catcow', name: 'Cat-cow', cue: 'On hands and knees. Round your back up, then let it dip as you lift your head.', anim: 'catcow', work: 60, tempo: 6 },
+      { key: 'pressup', work: 40, rest: 20, sets: 2, tempo: 3, levels: [
+        { name: 'Incline press-ups', cue: 'Hands on a worktop or bed edge. Lower your chest slowly, then push back up.', anim: 'pressup-incline' },
+        { name: 'Knee press-ups', cue: 'Knees down, body straight from knees to head. Lower slowly, push back up.', anim: 'pressup-knees' },
+        { name: 'Press-ups', cue: 'Body straight, hands under your shoulders. Lower slowly, push back up.', anim: 'pressup' },
+      ] },
+      { key: 'pike', work: 30, rest: 15, levels: [
+        { name: 'Pike hold', cue: 'Hips high, arms straight. Push the floor away and breathe.', anim: 'pike', tempo: 5 },
+        { name: 'Partial pike press-ups', cue: 'Hips high. Bend your elbows a little to lower your head, then press up.', anim: 'pike-partial', tempo: 3 },
+        { name: 'Pike press-ups', cue: 'Hips high. Lower your head towards the floor, then press back up.', anim: 'pike-press', tempo: 3 },
+      ] },
+      { key: 'planktaps', name: 'Plank shoulder taps', cue: 'High plank. Tap the opposite shoulder, keeping your hips still.', anim: 'planktaps', work: 40, rest: 20, tempo: 2 },
+      { key: 'dips', work: 40, rest: 20, tempo: 3, levels: [
+        { name: 'Tricep dips, knees bent', cue: 'Hands on a chair or bed edge, knees bent. Lower slowly, then push up.', anim: 'dips-bent' },
+        { name: 'Tricep dips, legs straight', cue: 'Hands on a chair or bed edge, legs straight. Lower slowly, then push up.', anim: 'dips-straight' },
+        { name: 'Slow tricep dips', cue: 'Legs straight. Lower for a count of three, then push up.', anim: 'dips-straight', tempo: 4.5 },
+      ] },
+      { key: 'doorway', name: 'Doorway chest stretch', cue: 'Forearm on the door frame, elbow at shoulder height. Step through gently until you feel the stretch.', anim: 'doorway', work: 30, sides: true, tempo: 8 },
+      { key: 'threadneedle', name: 'Thread the needle', cue: 'On hands and knees. Slide one arm under your body and rest that shoulder down.', anim: 'threadneedle', work: 30, sides: true, tempo: 8 },
+      { key: 'childpose', name: "Child's pose", cue: 'Knees wide, sit back on your heels, arms long. Breathe slowly.', anim: 'childpose', work: 75, tempo: 8 },
+    ],
+  },
+  B: {
+    id: 'B', title: 'Pull, core and back', short: 'Day B',
+    moves: [
+      { key: 'neckrolls', name: 'Neck and shoulder rolls', cue: 'Slowly roll your head from side to side, then roll your shoulders back.', anim: 'neckrolls', work: 60, tempo: 6 },
+      { key: 'openbook', name: 'Open book rotations', cue: 'Lie on your side, knees bent. Open your top arm across like a book and follow it with your eyes.', anim: 'openbook', work: 30, sides: true, tempo: 6 },
+      { key: 'ytw', work: 40, rest: 20, sets: 2, levels: [
+        { name: 'Y-T-W raises', cue: 'Lie face down. Lift your arms into a Y, then a T, then a W. Squeeze your shoulder blades.', anim: 'ytw', tempo: 3 },
+        { name: 'Y-T-W raises with a hold', cue: 'Face down. Y, T, then W, holding each at the top for two seconds.', anim: 'ytw', tempo: 4 },
+        { name: 'Y-T-W raises, long hold', cue: 'Face down. Y, T, then W, holding each at the top for three seconds.', anim: 'ytw', tempo: 5 },
+      ] },
+      { key: 'superman', work: 30, rest: 15, sets: 2, levels: [
+        { name: 'Superman hold', cue: 'Lie face down. Lift your arms, chest and legs a little, and hold.', anim: 'superman', tempo: 6 },
+        { name: 'Superman with arm pulses', cue: 'Hold the superman and pulse your arms in small lifts.', anim: 'superman-pulse', tempo: 1.5 },
+        { name: 'Long superman hold', cue: 'Lift your arms, chest and legs, and hold for the full 40 seconds.', anim: 'superman', tempo: 6, work: 40, rest: 5 },
+      ] },
+      { key: 'snowangels', name: 'Reverse snow angels', cue: 'Face down, arms lifted. Sweep them from your hips to overhead and back.', anim: 'snowangels', work: 40, rest: 20, tempo: 4 },
+      { key: 'plank', tempo: 6, levels: [
+        { name: 'Plank', cue: 'Forearms down, body straight, tummy tight. Breathe steadily.', anim: 'plank', work: 40, rest: 20 },
+        { name: 'Plank, 50 seconds', cue: 'Forearms down, body straight, tummy tight. Breathe steadily.', anim: 'plank', work: 50, rest: 10 },
+        { name: 'Plank, 60 seconds', cue: 'Forearms down, body straight, tummy tight. Breathe steadily.', anim: 'plank', work: 60, rest: 0 },
+      ] },
+      { key: 'cobra', name: 'Cobra stretch', cue: 'Lie face down, hands under your shoulders. Gently press your chest up, hips stay down.', anim: 'cobra', work: 45, tempo: 8 },
+      { key: 'crossbody', name: 'Cross-body shoulder stretch', cue: 'Bring one arm across your chest and hold it gently with the other.', anim: 'crossbody', work: 30, sides: true, tempo: 8 },
+      { key: 'childreach', name: "Child's pose with side reach", cue: 'Sit back on your heels. Walk both hands to one side, then the other.', anim: 'childreach', work: 45, tempo: 8 },
+    ],
+  },
+};
+
+export const MAX_LEVEL = 3;
+export const STEP_UP_AFTER = 6;   // completed sessions at a level (3 of each routine)
+export const SNOOZE_SESSIONS = 2; // "Not yet" asks again after 2 more sessions
+export const STRENGTH_KEYS = Object.values(ROUTINES).flatMap((r) => r.moves.filter((m) => m.levels).map((m) => m.key));
+
+// A move as it runs at the given level (fields merged, defaults filled).
+export function resolveMove(move, levels = {}) {
+  const lvl = move.levels ? Math.min(MAX_LEVEL, Math.max(1, levels[move.key] || 1)) : null;
+  const m = { rest: 0, sets: 1, sides: false, ...move, ...(lvl ? move.levels[lvl - 1] : {}) };
+  delete m.levels;
+  m.level = lvl;
+  m.secs = m.sets * (m.work * (m.sides ? 2 : 1) + m.rest);
+  return m;
+}
+
+export const routineSeconds = (id, levels) => ROUTINES[id].moves.reduce((n, mv) => n + resolveMove(mv, levels).secs, 0);
+
+// ---- saved progress ----
+const LOCAL = 'sf-exercise';
+const DEFAULT = { last: null, lastDay: null, levels: {}, atLevel: 0, askAt: STEP_UP_AFTER, total: 0 };
+
+function readLocal() { try { return JSON.parse(localStorage.getItem(LOCAL) || 'null'); } catch { return null; } }
+function writeLocal(s) { try { localStorage.setItem(LOCAL, JSON.stringify(s)); } catch { /* ignore */ } }
+
+// Account copy when online, else this device's copy.
+export async function getExerciseState() {
+  try {
+    const s = (await getSettings()).exercise;
+    if (s) { writeLocal(s); return { ...DEFAULT, ...s }; }
+  } catch { /* offline */ }
+  return { ...DEFAULT, ...(readLocal() || {}) };
+}
+
+export async function saveExerciseState(state) {
+  writeLocal(state);
+  try { await updateSettings({ exercise: state }); } catch (err) { console.warn('Exercise progress kept on this device for now', err); }
+}
+
+export const nextRoutineId = (state) => (state.last === 'A' ? 'B' : 'A');
+
+// Some strength moves can still go up a level.
+export const canStepUp = (state) => STRENGTH_KEYS.some((k) => (state.levels[k] || 1) < MAX_LEVEL);
+export const stepUpDue = (state) => canStepUp(state) && state.atLevel >= (state.askAt || STEP_UP_AFTER);
+
+// After a completed session. Returns the new state.
+export function recordSession(state, routineId) {
+  return { ...state, last: routineId, lastDay: todayKey(), atLevel: (state.atLevel || 0) + 1, total: (state.total || 0) + 1 };
+}
+
+// "Step up": every strength move below the top goes up one level; the count restarts.
+export function stepUp(state) {
+  const levels = { ...state.levels };
+  STRENGTH_KEYS.forEach((k) => { levels[k] = Math.min(MAX_LEVEL, (levels[k] || 1) + 1); });
+  return { ...state, levels, atLevel: 0, askAt: STEP_UP_AFTER };
+}
+export const notYet = (state) => ({ ...state, askAt: (state.atLevel || 0) + SNOOZE_SESSIONS });
+
+// One move down (Settings). The count restarts so a step up is offered later.
+export function stepDown(state, key) {
+  const levels = { ...state.levels, [key]: Math.max(1, (state.levels[key] || 1) - 1) };
+  return { ...state, levels, atLevel: 0, askAt: STEP_UP_AFTER };
+}
+
+// The day before a YYYY-MM-DD key.
+export function dayBefore(key) {
+  const d = new Date(`${key}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
+
+// For the check-in on `day`: was a session finished the day before?
+export async function exercisedDayBefore(day = todayKey()) {
+  const s = await getExerciseState();
+  return !!s.lastDay && s.lastDay === dayBefore(day);
+}

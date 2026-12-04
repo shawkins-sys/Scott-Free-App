@@ -605,6 +605,33 @@ button { font: inherit; color: inherit; }
 .meditate.tense .meditate-arc { stroke: var(--alert); }
 .meditate.tense .meditate-big { color: var(--alert); }
 .meditate.paused .meditate-visual { opacity: 0.5; }
+
+/* Morning exercises (sf-v145): the moving figure, a progress bar and the time left. */
+.exercise { --ex-wall: #e9e4da; --ex-floor: #d8cfc0; --ex-mat: #8fb3d9; --ex-mat-edge: #6f96c2; --ex-door: #b8ab95; overflow-y: auto; }
+@media (prefers-color-scheme: dark) { .exercise { --ex-wall: #262d34; --ex-floor: #323a42; --ex-mat: #41617f; --ex-mat-edge: #35526d; --ex-door: #6b6152; } }
+.ex-inner { width: min(92vw, 440px); }
+.ex-round { margin-bottom: 10px; }
+.ex-stage { border-radius: 18px; overflow: hidden; background: var(--ex-wall); transition: opacity 0.3s ease; }
+.ex-svg { display: block; width: 100%; height: auto; max-height: 42vh; }
+.ex-floor { fill: var(--ex-floor); }
+.ex-mat { fill: var(--ex-mat); }
+.ex-mat-edge { fill: var(--ex-mat-edge); }
+.ex-door { fill: var(--ex-door); }
+.ex-muscle { fill: #e8664a; opacity: 0.8; }
+.ex-muscle-line { fill: none; stroke: #e8664a; }
+.ex-bar { height: 4px; border-radius: 2px; background: var(--border); margin: 12px 0 8px; overflow: hidden; }
+.ex-bar span { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 2px; }
+.ex-row { display: flex; justify-content: space-between; align-items: baseline; color: var(--muted); }
+.ex-time { font-size: 2.4rem; font-weight: 300; color: var(--accent); font-variant-numeric: tabular-nums; }
+.ex-title { font-size: 1.5rem; margin-top: 6px; }
+.ex-text { min-height: 4.5em; }
+.exercise .meditate-actions { flex-wrap: wrap; }
+.exercise.resting .ex-stage, .exercise.paused .ex-stage { opacity: 0.45; }
+.exercise.resting .ex-time { color: var(--muted); }
+.exercise.ex-done .ex-stage { display: none; }
+.ex-end { margin-top: 8px; }
+.ex-step-q { line-height: 1.5; margin: 0 0 14px; }
+.ex-card-line { margin: 2px 0 10px; }
 .trend-wrap { height: 200px; margin-bottom: 8px; }
 .pattern-list { margin: 0; padding-left: 18px; }
 .pattern-list li { margin-bottom: 6px; }
