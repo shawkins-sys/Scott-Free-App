@@ -28,7 +28,7 @@ const textB64u = (t: string) => bytesToB64u(new TextEncoder().encode(t));
 // ---------- VAPID (RFC 8292): ES256 JWT signed with the private key ----------
 // The public key is public by design, so it lives here (same as config.js
 // vapidPublicKey). Only the private key is a secret. Keep the two in step.
-export const PUBLIC_KEY = 'BDULGF4hyh1GZ3hk45CsdGaeokfuAQQf4DsWi2XHarroQ_lqHTsy6p-uHMR2njn9fg3jDaSuIt1gIZgjFvTIGpE';
+export const PUBLIC_KEY = 'BIpbtta1oS-ZC2lQT6tQaZiVLJqb8FeKBo6mbH5DcwkiGU-Dk4KQ-dj2ivDK6lA3tosZvkdJdiMDQJeLgXL0lmk';
 
 // Pasted secrets can carry quotes, spaces or line breaks: keep only key characters.
 const clean = (v: string | undefined) => (v ?? '').replace(/[^A-Za-z0-9_-]/g, '');
