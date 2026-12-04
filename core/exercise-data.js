@@ -1,5 +1,6 @@
 // Morning exercises: routines, levels and saved progress (Scott, 04/12/2026).
-// Plan: claude/FUTURE-UPDATES.md item 10. Two 10 minute bodyweight routines
+// Plan: claude/FUTURE-UPDATES.md item 10. Two 10 minute bodyweight routines,
+// Upper body (A) and Core and back (B) (renamed from Day A and Day B, Scott 04/12/2026),
 // that alternate by completed session, so a missed day never skips one.
 //
 // Routines are plain data so moves can be changed easily. A move:
@@ -20,7 +21,7 @@ import { todayKey } from './date.js';
 
 export const ROUTINES = {
   A: {
-    id: 'A', title: 'Push and open up', short: 'Day A',
+    id: 'A', title: 'Upper body', short: 'Upper body', // push and open up
     moves: [
       { key: 'armcircles', name: 'Shoulder rolls and arm circles', cue: 'Roll your shoulders back a few times, then make slow, big circles with your arms.', anim: 'armcircles', work: 60, tempo: 4 },
       { key: 'catcow', name: 'Cat-cow', cue: 'On hands and knees. Round your back up, then let it dip as you lift your head.', anim: 'catcow', work: 60, tempo: 6 },
@@ -46,7 +47,7 @@ export const ROUTINES = {
     ],
   },
   B: {
-    id: 'B', title: 'Pull, core and back', short: 'Day B',
+    id: 'B', title: 'Core and back', short: 'Core and back', // pull, core and back
     moves: [
       { key: 'neckrolls', name: 'Neck and shoulder rolls', cue: 'Slowly roll your head from side to side, then roll your shoulders back.', anim: 'neckrolls', work: 60, tempo: 6 },
       { key: 'openbook', name: 'Open book rotations', cue: 'Lie on your side, knees bent. Open your top arm across like a book and follow it with your eyes.', anim: 'openbook', work: 30, sides: true, tempo: 6 },

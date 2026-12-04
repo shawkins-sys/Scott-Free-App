@@ -90,7 +90,7 @@ const FIGURES = {
       return [{ t: 0, p: rest }, { t: 0.35, p: lean }, { t: 0.75, p: lean }, { t: 1, p: rest }];
     })(),
   },
-  // ---- Day A, drawn 04/12/2026 (Phase 2, batch 1) ----
+  // ---- Upper body (A), drawn 04/12/2026 (Phase 2, batch 1) ----
   armcircles: (() => {
     const base = { h: [120, 40], s: [120, -10], m: [120, 15], hd: [121, -27], k: [124, 77], f: [126, 113], t: [138, 117], k2: [115, 77], f2: [113, 113], t2: [125, 117] };
     // Big forward circles: down, forward, up, back, down.
@@ -168,7 +168,7 @@ const FIGURES = {
     out.m = spine(out.s, out.h, 1.5); inh.m = spine(inh.s, inh.h, 4);
     return { kind: 'rig', view: LYING, front: -1, muscles: ['back'], frames: loop(out, inh, 0.45) };
   })(),
-  // ---- Day B, drawn 04/12/2026 (Phase 2, batch 2) ----
+  // ---- Core and back (B), drawn 04/12/2026 (Phase 2, batch 2) ----
   // Face down moves share a base: lying flat, facing left, toes on the floor.
   ...(() => {
     const prone = (sy = 106, hy = 106) => {

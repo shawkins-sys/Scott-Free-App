@@ -168,7 +168,7 @@ async function renderExerciseCard(body) {
   const mins = Math.round(routineSeconds(id, st.levels) / 60);
   const last = st.lastDay ? `Last done ${formatKey(st.lastDay)}.` : 'Not done yet.';
   body.innerHTML = `
-    <p class="ex-card-line"><strong>Next: ${r.short}, ${r.title}</strong><br>
+    <p class="ex-card-line"><strong>Next: ${r.title}</strong><br>
       <span class="muted small">${mins} minutes, no kit needed. ${last}</span></p>
     <button class="pill-btn" data-exercise>Start</button>`;
   body.querySelector('[data-exercise]').addEventListener('click', async () => {
