@@ -418,3 +418,10 @@ Brief: `claude/scott-free-build-prompt.md` (v2, with section 14 addendum) in the
 - (04/12/2026) Third notification key pair; `config.js` key replaced. sw.js VERSION sf-v142.
 - (04/12/2026) Push function: public key held in the function (`PUBLIC_KEY`, keep in step with config.js); only `VAPID_PRIVATE_KEY` is needed (found in either secret by length); checks the private key matches and the test returns badkey or mismatch, shown in Settings in plain words; push service refusals logged. sw.js VERSION sf-v143.
 - (04/12/2026) Fourth key pair (earlier private keys were not saved): public key replaced in `config.js` and the push function. sw.js VERSION sf-v144.
+
+## Daily check-in reminder, Phase 2 of 2 (built 04/12/2026)
+- Phase 1 confirmed working on Scott's phone (test notification arrived) after the key fixes above.
+- `supabase/functions/push`: action `cron` (no user; header `x-cron-secret` checked with `public.push_cron_ok()` against the Vault secret `push_cron_secret`, so no secret is copied by hand). `runSchedule()`: London time; reads every subscription, the users' `settings.data` and today's check-ins; `decide()` per phone: nothing once checked in or after 12:00; first reminder once the reminder time has passed (`first_sent_day`); nudge once the nudge time has passed, only if the first went to that phone today, `settings.data.reminderOpened` is not today, the nudge is on and not already sent (`nudge_sent_day`). Marked only after the push service accepts; 404 or 410 removes the phone; other failures retry next run. Push refusals logged. `decide()` and `londonNow()` checked in Deno (10 cases, BST and GMT).
+- `supabase/push-cron.sql` (run once): pg_cron and pg_net, Vault secret made inside Supabase, `push_cron_ok()` (service role only), job `checkin-reminder` every 5 minutes posting `{"action":"cron"}`.
+- Known limit (agreed): a check-in saved offline and not yet synced may still get a reminder.
+- No app change, so no VERSION bump.

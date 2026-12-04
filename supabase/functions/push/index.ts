@@ -1,6 +1,6 @@
 // Scott Hub: push notifications (daily check-in reminder, 03/12/2026).
-// Phase 1: action "test" sends one notification to this phone.
-// Phase 2 adds the scheduled run.
+// Action "test" sends one notification to this phone (signed in, aal2).
+// Action "cron" is the scheduled run every 5 minutes (cron secret).
 //
 // Secret: VAPID_PRIVATE_KEY (43 characters, from tools/vapid-keys.html). The
 // public key is in PUBLIC_KEY below. Optional VAPID_SUBJECT (mailto: or https:).
@@ -115,6 +115,70 @@ function jwtClaims(jwt: string) {
   return JSON.parse(new TextDecoder().decode(b64uToBytes(part)));
 }
 
+// ---------- Scheduled run (Phase 2) ----------
+// Called every 5 minutes by pg_cron with header x-cron-secret, checked against
+// the Vault secret push_cron_secret through public.push_cron_ok() (supabase/push-cron.sql).
+export const CUTOFF = '12:00'; // nothing is sent after this (keep in step with hubs/settings/reminder.js)
+const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export function reminderFrom(data: Record<string, unknown> | null) {
+  const r = ((data && data.reminder) || {}) as Record<string, unknown>;
+  return {
+    time: HHMM.test(String(r.time)) ? String(r.time) : '08:00',
+    nudgeOn: r.nudgeOn !== false,
+    nudge: HHMM.test(String(r.nudge)) ? String(r.nudge) : '10:00',
+  };
+}
+
+export function londonNow(d = new Date()) {
+  const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+  const time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d);
+  return { day, time };
+}
+
+type Sub = { first_sent_day: string | null; nudge_sent_day: string | null };
+// What to send to one phone now: 'first', 'nudge' or null.
+export function decide(now: { day: string; time: string }, rem: ReturnType<typeof reminderFrom>,
+  sub: Sub, checkedIn: boolean, openedDay: string | null): 'first' | 'nudge' | null {
+  if (checkedIn || now.time > CUTOFF) return null;
+  if (sub.first_sent_day !== now.day) return now.time >= rem.time ? 'first' : null;
+  if (!rem.nudgeOn || sub.nudge_sent_day === now.day || openedDay === now.day) return null;
+  return now.time >= rem.nudge ? 'nudge' : null;
+}
+
+async function runSchedule(admin: ReturnType<typeof createClient>) {
+  const now = londonNow();
+  if (now.time > CUTOFF) return { sent: 0 };
+  const { data: subs, error } = await admin.from('push_subscriptions')
+    .select('id, user_id, endpoint, first_sent_day, nudge_sent_day');
+  if (error) throw error;
+  if (!subs || !subs.length) return { sent: 0 };
+  const users = [...new Set(subs.map((s) => s.user_id))];
+  const [{ data: settings }, { data: checkins }] = await Promise.all([
+    admin.from('settings').select('user_id, data').in('user_id', users),
+    admin.from('checkins').select('user_id').eq('day', now.day).in('user_id', users),
+  ]);
+  const dataFor = new Map((settings ?? []).map((r) => [r.user_id, (r.data ?? {}) as Record<string, unknown>]));
+  const done = new Set((checkins ?? []).map((r) => r.user_id));
+  let sent = 0;
+  for (const sub of subs) {
+    const data = dataFor.get(sub.user_id) ?? {};
+    const what = decide(now, reminderFrom(data), sub, done.has(sub.user_id),
+      typeof data.reminderOpened === 'string' ? data.reminderOpened : null);
+    if (!what) continue;
+    try {
+      // Long enough to arrive if the phone is briefly offline, never past the cut-off by much.
+      const status = await sendPush(sub.endpoint, { ttl: 3600 });
+      if (gone(status)) { await admin.from('push_subscriptions').delete().eq('id', sub.id); continue; }
+      if (status < 200 || status >= 300) continue; // try again next run
+      await admin.from('push_subscriptions')
+        .update(what === 'first' ? { first_sent_day: now.day } : { nudge_sent_day: now.day }).eq('id', sub.id);
+      sent++;
+    } catch (err) { console.error('Scheduled push failed', err); }
+  }
+  return { sent };
+}
+
 if (import.meta.main) Deno.serve(async (req) => {
   const cors = corsFor(req);
   const json = (body: unknown, status = 200) =>
@@ -128,6 +192,15 @@ if (import.meta.main) Deno.serve(async (req) => {
 
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     { auth: { persistSession: false } });
+
+  // Scheduled run: no user, checked with the cron secret instead.
+  if (body.action === 'cron') {
+    const secret = (req.headers.get('x-cron-secret') ?? '').trim();
+    const { data: ok } = secret ? await admin.rpc('push_cron_ok', { secret }) : { data: false };
+    if (ok !== true) return json({ result: 'error' }, 401);
+    try { return json({ result: 'ok', ...(await runSchedule(admin)) }); }
+    catch (err) { console.error(err); return json({ result: 'error' }, 500); }
+  }
 
   // Signed-in user with MFA (aal2) for everything the app asks for.
   const jwt = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');
