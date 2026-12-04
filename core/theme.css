@@ -613,6 +613,7 @@ button { font: inherit; color: inherit; }
 .ex-round { margin-bottom: 10px; }
 .ex-stage { border-radius: 18px; overflow: hidden; background: var(--ex-wall); transition: opacity 0.3s ease; }
 .ex-svg { display: block; width: 100%; height: auto; max-height: 42vh; }
+.ex-frames { display: block; width: 100%; max-height: 42vh; background-repeat: no-repeat; }
 .ex-floor { fill: var(--ex-floor); }
 .ex-mat { fill: var(--ex-mat); }
 .ex-mat-edge { fill: var(--ex-mat-edge); }

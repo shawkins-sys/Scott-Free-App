@@ -256,7 +256,43 @@ const FIGURES = {
   },
 };
 
-export const hasFigure = (id) => !!FIGURES[id];
+// Frame-based moves (FUTURE-UPDATES item 11): generated animations cut into
+// frames and laid out on one sprite sheet (cols x rows, left to right, top to
+// bottom), frame 0 = start of the rep. Played at the move's tempo like the
+// drawn figures. If the image fails to load, the drawn figure is shown instead.
+// Sheets live in assets/exercise/ and must be added to the sw.js precache.
+const FRAMES = {
+  // 04/12/2026: Gemini GIF from Scott, 30 frames of 640 x 360, one rep (top, down, top).
+  'pressup-incline': { src: 'pressup-incline.webp', cols: 6, rows: 5, count: 30, w: 640, h: 360 },
+};
+
+export const hasFigure = (id) => !!FIGURES[id] || !!FRAMES[id];
+
+function mountFrames(container, id, mirror) {
+  const sh = FRAMES[id];
+  const url = new URL(`../assets/exercise/${sh.src}`, import.meta.url).href;
+  container.innerHTML = `<div class="ex-frames" role="img" aria-hidden="true" style="aspect-ratio:${sh.w} / ${sh.h};width:min(100%, calc(42vh * ${sh.w} / ${sh.h}));margin:0 auto;background-image:url('${url}');background-size:${sh.cols * 100}% ${sh.rows * 100}%${mirror ? ';transform:scaleX(-1)' : ''}"></div>`;
+  const box = container.firstElementChild;
+  let fallback = null;
+  let last = -1;
+  let lastPhase = 0;
+  const img = new Image();
+  img.onerror = () => { fallback = mountRig(container, id, mirror); fallback.frame(lastPhase); };
+  img.src = url;
+  return {
+    frame(phase) {
+      lastPhase = phase;
+      if (fallback) { fallback.frame(phase); return; }
+      const i = Math.floor((((phase % 1) + 1) % 1) * sh.count) % sh.count;
+      if (i === last) return;
+      last = i;
+      const x = sh.cols > 1 ? ((i % sh.cols) / (sh.cols - 1)) * 100 : 0;
+      const y = sh.rows > 1 ? (Math.floor(i / sh.cols) / (sh.rows - 1)) * 100 : 0;
+      box.style.backgroundPosition = `${x}% ${y}%`;
+    },
+    destroy() { img.onerror = null; container.innerHTML = ''; },
+  };
+}
 
 
 function poseAt(fig, phase) {
@@ -357,6 +393,11 @@ function room(fig) {
 // Puts the figure for `id` into `container`. frame(phase) redraws it.
 // `mirror` flips it for the second side of a one-sided move.
 export function mountFigure(container, id, { mirror = false } = {}) {
+  if (FRAMES[id]) return mountFrames(container, id, mirror);
+  return mountRig(container, id, mirror);
+}
+
+function mountRig(container, id, mirror) {
   const fig = FIGURES[id] || FIGURES.stand;
   if (fig.kind !== 'rig') throw new Error(`Unknown figure kind ${fig.kind}`);
   const [vx, , vw] = fig.view.split(' ').map(Number);
