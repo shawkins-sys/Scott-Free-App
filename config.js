@@ -25,5 +25,5 @@ export const CONFIG = {
 
   // Web Push public (VAPID) key for the check-in reminder. Public by design and
   // safe to commit. The private key lives only in the Supabase secret VAPID_PRIVATE_KEY.
-  vapidPublicKey: '',
+  vapidPublicKey: 'BNFnmV4QacRHC-jznbLPdkqjP_w_qL_D8G6lpXYEq_9GB4peLw2FwLLZWoshpPv9nwnfYzN9uU_2daTOD6MMoek',
 };
