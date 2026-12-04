@@ -440,3 +440,4 @@ Brief: `claude/scott-free-build-prompt.md` (v2, with section 14 addendum) in the
 - (04/12/2026, Scott) Plank shoulder taps animation from Scott's Gemini GIF (`assets/exercise/planktaps.webp`, 30 frames, one tap per loop); tempo now 3 s per tap to match. sw.js VERSION sf-v150.
 - (04/12/2026, Scott) Tricep dips (knees bent) animation from Scott's Gemini GIF (`assets/exercise/dips-bent.webp`, 30 frames). sw.js VERSION sf-v151.
 - (04/12/2026, Scott) Arm circles animation from Scott's Gemini GIF (`assets/exercise/armcircles.webp`, 30 frames, one backward circle per loop). sw.js VERSION sf-v152.
+- (04/12/2026, Scott) Cat-cow animation from Scott's Gemini GIF (`assets/exercise/catcow.webp`, 36 frames: the GIF plus its last 6 frames reversed so the cow eases back to a flat back before looping). sw.js VERSION sf-v153.
