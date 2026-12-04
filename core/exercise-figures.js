@@ -278,6 +278,8 @@ const FRAMES = {
   chestopener: { src: 'chestopener.webp', cols: 6, rows: 5, count: 30, w: 640, h: 360 },
   // 04/12/2026: reach-up part of a Gemini GIF from Scott (frames 0 to 10, hold, back down), 24 frames.
   ceilingreach: { src: 'ceilingreach.webp', cols: 6, rows: 4, count: 24, w: 640, h: 360 },
+  // 04/12/2026: settled part of a Gemini GIF from Scott (frames 14 to 29 and back), gentle breathing, 30 frames.
+  childpose: { src: 'childpose.webp', cols: 6, rows: 5, count: 30, w: 640, h: 360 },
 };
 
 export const hasFigure = (id) => !!FIGURES[id] || !!FRAMES[id];
