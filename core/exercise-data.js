@@ -35,7 +35,7 @@ export const ROUTINES = {
         { name: 'Partial pike press-ups', cue: 'Hips high. Bend your elbows a little to lower your head, then press up.', anim: 'pike-partial', tempo: 3 },
         { name: 'Pike press-ups', cue: 'Hips high. Lower your head towards the floor, then press back up.', anim: 'pike-press', tempo: 3 },
       ] },
-      { key: 'planktaps', name: 'Plank shoulder taps', cue: 'High plank. Tap the opposite shoulder, keeping your hips still.', anim: 'planktaps', work: 40, rest: 20, tempo: 2 },
+      { key: 'planktaps', name: 'Plank shoulder taps', cue: 'High plank. Tap the opposite shoulder, keeping your hips still.', anim: 'planktaps', work: 40, rest: 20, tempo: 3 }, // one tap per 3 s, as the animation
       { key: 'dips', work: 40, rest: 20, tempo: 3, levels: [
         { name: 'Tricep dips, knees bent', cue: 'Hands on a chair or bed edge, knees bent. Lower slowly, then push up.', anim: 'dips-bent' },
         { name: 'Tricep dips, legs straight', cue: 'Hands on a chair or bed edge, legs straight. Lower slowly, then push up.', anim: 'dips-straight' },
