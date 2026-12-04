@@ -441,3 +441,4 @@ Brief: `claude/scott-free-build-prompt.md` (v2, with section 14 addendum) in the
 - (04/12/2026, Scott) Tricep dips (knees bent) animation from Scott's Gemini GIF (`assets/exercise/dips-bent.webp`, 30 frames). sw.js VERSION sf-v151.
 - (04/12/2026, Scott) Arm circles animation from Scott's Gemini GIF (`assets/exercise/armcircles.webp`, 30 frames, one backward circle per loop). sw.js VERSION sf-v152.
 - (04/12/2026, Scott) Cat-cow animation from Scott's Gemini GIF (`assets/exercise/catcow.webp`, 36 frames: the GIF plus its last 6 frames reversed so the cow eases back to a flat back before looping). sw.js VERSION sf-v153.
+- (04/12/2026, Scott) Upper body move 7 changed: the doorway chest stretch (30 s each side) could not be animated clearly, so it is now the behind-back chest opener (60 s, no sides, key `chestopener`), with Scott's Gemini GIF (`assets/exercise/chestopener.webp`). The drawn `doorway` figure is kept in the code but unused. sw.js VERSION sf-v154.

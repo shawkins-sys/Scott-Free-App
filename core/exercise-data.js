@@ -41,7 +41,8 @@ export const ROUTINES = {
         { name: 'Tricep dips, legs straight', cue: 'Hands on a chair or bed edge, legs straight. Lower slowly, then push up.', anim: 'dips-straight' },
         { name: 'Slow tricep dips', cue: 'Legs straight. Lower for a count of three, then push up.', anim: 'dips-straight', tempo: 4.5 },
       ] },
-      { key: 'doorway', name: 'Doorway chest stretch', cue: 'Forearm on the door frame, elbow at shoulder height. Step through gently until you feel the stretch.', anim: 'doorway', work: 30, sides: true, tempo: 8 },
+      // Replaced the doorway chest stretch (Scott, 04/12/2026): it could not be animated clearly side-on.
+      { key: 'chestopener', name: 'Behind-back chest opener', cue: 'Stand tall and clasp your hands behind you. Squeeze your shoulder blades together and gently lift your arms.', anim: 'chestopener', work: 60, tempo: 6 },
       { key: 'threadneedle', name: 'Thread the needle', cue: 'On hands and knees. Slide one arm under your body and rest that shoulder down.', anim: 'threadneedle', work: 30, sides: true, tempo: 8 },
       { key: 'childpose', name: "Child's pose", cue: 'Knees wide, sit back on your heels, arms long. Breathe slowly.', anim: 'childpose', work: 75, tempo: 8 },
     ],
