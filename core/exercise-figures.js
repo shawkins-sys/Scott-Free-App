@@ -270,6 +270,8 @@ const FRAMES = {
   planktaps: { src: 'planktaps.webp', cols: 6, rows: 5, count: 30, w: 640, h: 360 },
   // 04/12/2026: Gemini GIF from Scott, one dip per loop, knees bent (30 frames).
   'dips-bent': { src: 'dips-bent.webp', cols: 6, rows: 5, count: 30, w: 640, h: 360 },
+  // 04/12/2026: Gemini GIF from Scott, one backward arm circle per loop (30 frames).
+  armcircles: { src: 'armcircles.webp', cols: 6, rows: 5, count: 30, w: 640, h: 360 },
 };
 
 export const hasFigure = (id) => !!FIGURES[id] || !!FRAMES[id];
