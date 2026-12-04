@@ -264,6 +264,8 @@ const FIGURES = {
 const FRAMES = {
   // 04/12/2026: Gemini GIF from Scott (final version), 30 frames of 640 x 360, one rep (top, down, top).
   'pressup-incline': { src: 'pressup-incline.webp', cols: 6, rows: 5, count: 30, w: 640, h: 360 },
+  // 04/12/2026: Gemini GIF from Scott, first 18 frames played forward then back (34) so it loops cleanly.
+  pike: { src: 'pike.webp', cols: 6, rows: 6, count: 34, w: 640, h: 360 },
 };
 
 export const hasFigure = (id) => !!FIGURES[id] || !!FRAMES[id];
