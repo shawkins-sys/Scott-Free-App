@@ -46,6 +46,8 @@ const knee = (h, f, side) => ik(h, f, L.thigh, L.shin, side);
 const spine = (s, h, bend = 0) => { const u = unit(sub(h, s)); return add(lerp(s, h, 0.5), mul([-u[1], u[0]], bend)); };
 // A straight body from shoulder to ankle (plank line).
 const plankLine = (s, f) => ({ h: lerp(s, f, 50 / 128), k: lerp(s, f, 90 / 128), m: lerp(s, f, 25 / 128) });
+// Standing, facing right, arms by the sides.
+const FIGURES_STAND = () => ({ hd: [121, -27], s: [120, -10], m: [120, 15], h: [120, 40], e: [122, 15], w: [124, 38], k: [124, 77], f: [126, 113], t: [138, 117], e2: [117, 15], w2: [115, 38], k2: [114, 77], f2: [112, 113], t2: [124, 117] });
 const loop = (a, b, at = 0.5) => [{ t: 0, p: a }, { t: at, p: b }, { t: 1, p: a }];
 
 // Figure colours (the same in light and dark; the room follows the theme).
@@ -165,6 +167,83 @@ const FIGURES = {
     const inh = { ...out, s: [80, 103], hd: [63, 107], e: [56, 111] };
     out.m = spine(out.s, out.h, 1.5); inh.m = spine(inh.s, inh.h, 4);
     return { kind: 'rig', view: LYING, front: -1, muscles: ['back'], frames: loop(out, inh, 0.45) };
+  })(),
+  // ---- Day B, drawn 04/12/2026 (Phase 2, batch 2) ----
+  // Face down moves share a base: lying flat, facing left, toes on the floor.
+  ...(() => {
+    const prone = (sy = 106, hy = 106) => {
+      const sh = [70, sy], h = [120, hy];
+      return { s: sh, h, m: spine(sh, h, 0), hd: [53, sy - 3], k: [160, 107], f: [198, 108], t: [203, 117] };
+    };
+    const arm = (sh, deg, bend = 0) => ({ e: go(sh, deg + bend, L.upper), w: go(go(sh, deg + bend, L.upper), deg - bend, L.fore) });
+    const lying = (frames, muscles, extra = {}) => ({ kind: 'rig', view: LYING, front: -1, muscles, frames, ...extra });
+
+    // Y-T-W: arms overhead (Y), out to the sides (T, seen end on), elbows bent (W).
+    const lift = prone(102);
+    const Y = { ...lift, ...arm(lift.s, 192) };
+    const T = { ...lift, e: add(lift.s, [-1, -7]), w: add(lift.s, [-2, -13]) };
+    const W = { ...lift, e: add(lift.s, [15, -7]), w: add(lift.s, [3, -13]) };
+
+    // Superman: chest, arms and legs lifted, hips on the floor.
+    const sup = (a, legUp) => ({ ...prone(98), hd: [53, 92], m: [96, 103], ...arm([72, 98], a), s: [72, 98], k: [160, 104], f: [196, 106 - legUp], t: [204, 110 - legUp] });
+
+    // Reverse snow angels: arms sweep from the hips to overhead, just off the floor.
+    const sa = prone(103);
+    const angel = (w) => ({ ...sa, e: lerp(sa.s, w, 0.52), w });
+    const hips = angel(go(sa.s, -5, 50)), side = { ...sa, e: add(sa.s, [-1, -7]), w: add(sa.s, [-2, -13]) }, over = angel(go(sa.s, 188, 50));
+
+    // Cobra: hips stay down, hands under the shoulders, chest presses up.
+    const cob = (deg, bend) => {
+      const base = prone(), sh = go(base.h, deg, L.torso), w = [74, 116];
+      return { ...base, s: sh, m: spine(sh, base.h, bend), hd: go(sh, deg + 25, L.neck), w, e: elbow(sh, w, 1) };
+    };
+
+    return {
+      ytw: lying([{ t: 0, p: Y }, { t: 0.33, p: T }, { t: 0.66, p: W }, { t: 1, p: Y }], ['back', 'delt']),
+      superman: lying(loop(sup(195, 6), sup(198, 9)), ['back']),
+      'superman-pulse': lying(loop(sup(193, 7), sup(203, 7)), ['back', 'delt']),
+      snowangels: lying([{ t: 0, p: hips }, { t: 0.25, p: side }, { t: 0.5, p: over }, { t: 0.75, p: side }, { t: 1, p: hips }], ['back', 'delt']),
+      cobra: lying([{ t: 0, p: cob(180, 0) }, { t: 0.4, p: cob(208, 6) }, { t: 0.8, p: cob(208, 6) }, { t: 1, p: cob(180, 0) }], ['back'], { front: -1 }),
+    };
+  })(),
+  plank: (() => {
+    const pose = (sy) => {
+      const sh = [62, sy], f = [186, 112], b = plankLine(sh, f);
+      return { s: sh, ...b, f, t: [178, 118], e: [62, 112], w: [38, 114], hd: go(sh, Math.atan2(sh[1] - b.h[1], sh[0] - b.h[0]) * 180 / Math.PI, L.neck) };
+    };
+    return { kind: 'rig', view: LYING, front: -1, muscles: ['delt', 'back'], frames: loop(pose(88), pose(86.5)) };
+  })(),
+  neckrolls: (() => {
+    const base = FIGURES_STAND();
+    const head = (deg, lift = 0) => ({ ...base, s: [120, -10 - lift], hd: go([120, -10 - lift], deg, L.neck) });
+    return { kind: 'rig', view: STANDING, front: 1, muscles: ['delt'], frames: [
+      { t: 0, p: head(-88) }, { t: 0.25, p: head(-58) }, { t: 0.5, p: head(-88, 3) }, { t: 0.75, p: head(-112, 1) }, { t: 1, p: head(-88) }] };
+  })(),
+  openbook: (() => {
+    // Lying on the side, seen from the front: knees bent, the top arm opens up and over.
+    const sh = [78, 104], h = [128, 104];
+    const base = { s: sh, h, m: spine(sh, h, 0), hd: [60, 101], k: [150, 90], f: [176, 108], t: [186, 112], k2: [153, 94], f2: [179, 111], t2: [189, 115], e2: add(sh, [-8, 7]), w2: add(sh, [-16, 10]) };
+    const closed = { ...base, e: add(sh, [-8, 2]), w: add(sh, [-16, 4]) };
+    const open = { ...base, hd: [60, 98], e: go(sh, -100, L.upper), w: go(sh, -100, L.upper + L.fore) };
+    const wide = { ...base, hd: [61, 97], e: go(sh, -70, L.upper - 4), w: go(sh, -70, L.upper + L.fore - 12) };
+    return { kind: 'rig', view: '0 0 240 128', front: -1, muscles: ['back', 'chest'], frames: [
+      { t: 0, p: closed }, { t: 0.35, p: open }, { t: 0.55, p: wide }, { t: 0.75, p: open }, { t: 1, p: closed }] };
+  })(),
+  crossbody: (() => {
+    // Standing: one arm across the chest (seen end on), the other hand pulls at the elbow.
+    const base = FIGURES_STAND();
+    const pose = (pull) => {
+      const e = add(base.s, [16 - pull, 6]), w = add(base.s, [6 - pull, 9]);
+      return { ...base, e, w, w2: add(e, [1, 3]), e2: add(base.s, [12, 22]) };
+    };
+    return { kind: 'rig', view: STANDING, front: 1, muscles: ['delt'], frames: loop(pose(0), pose(4)) };
+  })(),
+  childreach: (() => {
+    const c = { h: [128, 96], k: [95, 113], f: [133, 114], t: [146, 116], s: [79, 106], hd: [62, 109], e: [55, 112], w: [30, 114] };
+    c.m = spine(c.s, c.h, 1.5);
+    // Hands walked to one side: seen from the side the arms look shorter and the body turns.
+    const side = { ...c, s: [82, 104], hd: [66, 106], e: [64, 108], w: [46, 108], m: spine([82, 104], c.h, 4) };
+    return { kind: 'rig', view: LYING, front: -1, muscles: ['back'], frames: [{ t: 0, p: c }, { t: 0.4, p: side }, { t: 0.7, p: side }, { t: 1, p: c }] };
   })(),
   // Placeholder for moves not drawn yet: standing tall, breathing gently.
   stand: {
