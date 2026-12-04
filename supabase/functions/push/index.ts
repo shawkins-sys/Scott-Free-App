@@ -52,8 +52,13 @@ export async function vapidHeader(endpoint: string, pub: string, priv: string, s
 export async function sendPush(endpoint: string, opts: { ttl?: number } = {}) {
   // Pasted secrets can carry quotes, spaces or line breaks: keep only key characters.
   const clean = (v: string | undefined) => (v ?? '').replace(/[^A-Za-z0-9_-]/g, '');
-  const pub = clean(Deno.env.get('VAPID_PUBLIC_KEY'));
-  const priv = clean(Deno.env.get('VAPID_PRIVATE_KEY'));
+  let pub = clean(Deno.env.get('VAPID_PUBLIC_KEY'));
+  let priv = clean(Deno.env.get('VAPID_PRIVATE_KEY'));
+  // The public key is 87 characters, the private 43. Accept them either way round.
+  if (pub.length === 43 && priv.length === 87) [pub, priv] = [priv, pub];
+  if (pub.length !== 87 || priv.length !== 43) {
+    console.error(`VAPID key lengths wrong: public ${pub.length} (needs 87), private ${priv.length} (needs 43)`);
+  }
   if (!pub || !priv) return 0; // keys not set
   const res = await fetch(endpoint, {
     method: 'POST',
