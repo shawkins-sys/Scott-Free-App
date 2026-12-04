@@ -438,3 +438,4 @@ Brief: `claude/scott-free-build-prompt.md` (v2, with section 14 addendum) in the
 - (04/12/2026, Scott) Incline press-up animation replaced with Scott's final Gemini GIF (muscle tint on chest, shoulders and triceps, clean loop, no logo). Same 6 x 5 sheet, 92 KB. sw.js VERSION sf-v148.
 - (04/12/2026, Scott) Pike hold animation from Scott's Gemini GIF (`assets/exercise/pike.webp`, 34 frames: the first 18 forward then back, as the GIF's end did not quite match its start). Partial and full pike press-ups keep the drawn figures. sw.js VERSION sf-v149.
 - (04/12/2026, Scott) Plank shoulder taps animation from Scott's Gemini GIF (`assets/exercise/planktaps.webp`, 30 frames, one tap per loop); tempo now 3 s per tap to match. sw.js VERSION sf-v150.
+- (04/12/2026, Scott) Tricep dips (knees bent) animation from Scott's Gemini GIF (`assets/exercise/dips-bent.webp`, 30 frames). sw.js VERSION sf-v151.
