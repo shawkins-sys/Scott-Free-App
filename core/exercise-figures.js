@@ -262,7 +262,7 @@ const FIGURES = {
 // drawn figures. If the image fails to load, the drawn figure is shown instead.
 // Sheets live in assets/exercise/ and must be added to the sw.js precache.
 const FRAMES = {
-  // 04/12/2026: Gemini GIF from Scott, 30 frames of 640 x 360, one rep (top, down, top).
+  // 04/12/2026: Gemini GIF from Scott (final version), 30 frames of 640 x 360, one rep (top, down, top).
   'pressup-incline': { src: 'pressup-incline.webp', cols: 6, rows: 5, count: 30, w: 640, h: 360 },
 };
 
