@@ -70,6 +70,17 @@ const CLIP_LINES = [
   ['ex-pike-press-ups', "Pike press-ups. Hips high. Lower your head towards the floor, then press back up."],
   ['ex-plank-shoulder-taps', "Plank shoulder taps. High plank. Tap the opposite shoulder, keeping your hips still."],
   ['ex-tricep-dips-knees-bent', "Tricep dips, knees bent. Hands on a chair or bed edge, knees bent. Lower slowly, then push up."],
+  // Exercise (Part 2), batch 6
+  ['ex-tricep-dips-legs-straight', "Tricep dips, legs straight. Hands on a chair or bed edge, legs straight. Lower slowly, then push up."],
+  ['ex-slow-tricep-dips', "Slow tricep dips. Legs straight. Lower for a count of three, then push up."],
+  ['ex-behind-back-chest-opener', "Behind-back chest opener. Stand tall and clasp your hands behind you. Squeeze your shoulder blades together and gently lift your arms."],
+  ['ex-all-fours-reach-to-the-ceiling', "All-fours reach to the ceiling. On hands and knees. Reach one arm up to the ceiling, turning your chest and head to follow it, then bring it back down. First side."],
+  ['ex-childs-pose', "Child's pose. Knees wide, sit back on your heels, arms long. Breathe slowly."],
+  ['ex-neck-and-shoulder-rolls', "Neck and shoulder rolls. Slowly roll your head from side to side, then roll your shoulders back."],
+  ['ex-kneeling-superman', "Kneeling superman. On hands and knees. Reach one arm forward and the opposite leg back, keeping your back flat, then bring them in. First side."],
+  ['ex-y-t-w-raises', "Y-T-W raises. Lie face down. Lift your arms into a Y, then a T, then a W. Squeeze your shoulder blades."],
+  ['ex-y-t-w-raises-with-a-hold', "Y-T-W raises with a hold. Face down. Y, T, then W, holding each at the top for two seconds."],
+  ['ex-y-t-w-raises-long-hold', "Y-T-W raises, long hold. Face down. Y, T, then W, holding each at the top for three seconds."],
 ];
 // Words only: lower case, digits 1 to 5 as words, no punctuation. So the
 // app's "5 things you can see." and "Hands. tense." match the script.
