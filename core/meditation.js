@@ -8,7 +8,7 @@
 // bowl at each step change in the timed exercises and a double bowl at the end.
 // The screen is kept on, and timed exercises pause when the app is hidden.
 import { getBreathingSettings, holdScreenOn } from './breathing.js';
-import { speak, stopSpeaking, voiceOn, speakerButton, unlockVoice } from './voice.js';
+import { speak, stopSpeaking, voiceOn, speakerButton, unlockVoice, pauseSpeaking, resumeSpeaking } from './voice.js';
 
 export const EXERCISES = [
   {
@@ -249,7 +249,7 @@ export async function runMeditation(id) {
       if (!timed || pausedAt || done) return;
       pausedAt = performance.now();
       cancelAnimationFrame(raf);
-      stopSpeaking();
+      pauseSpeaking(spoken(ex.steps[index])); // the voice stops where it is
       pauseBtn.textContent = 'Resume';
       el.classList.add('paused');
     };
@@ -259,7 +259,7 @@ export async function runMeditation(id) {
       pausedAt = 0;
       pauseBtn.textContent = 'Pause';
       el.classList.remove('paused');
-      say(index, 200); // repeat the current step after a pause
+      resumeSpeaking(); // the voice carries on from where it paused
       raf = requestAnimationFrame(frame);
     };
     // Leaving the app pauses a timed exercise, so no steps are missed.

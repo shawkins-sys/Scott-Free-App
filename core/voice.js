@@ -115,6 +115,8 @@ async function pickVoice() {
 
 let timer = 0;
 let seq = 0;       // bumped by every speak() and stopSpeaking(), so a late clip never plays
+let pending = null; // { text, force } while waiting for the delay, null once it starts
+let pausedLine = null; // set by pauseSpeaking(): what to do on resumeSpeaking()
 // Clips play through Web Audio (fetched, decoded, kept in memory), not an
 // audio element: on Android an audio element fed from the service worker
 // cache can stay silent (sf-v171 fix, 05/12/2026).
@@ -173,6 +175,7 @@ async function playClip(url, my) {
   const src = c.createBufferSource();
   src.buffer = buf;
   src.connect(c.destination);
+  src.onended = () => { if (source === src) source = null; };
   src.start();
   source = src;
 }
@@ -208,8 +211,11 @@ export async function speak(text, { delay = 0, force = false } = {}) {
   if (clip) { audioCtx(); loadClip(clip).catch(() => {}); } // start now, inside the tap where possible
   else if (ttsSupported() && !cached) await pickVoice();
   if (my !== seq) return;
+  pending = { text, force };
   timer = setTimeout(() => {
-    if (my !== seq || (!force && !voiceOn())) return;
+    if (my !== seq) return;
+    pending = null;
+    if (!force && !voiceOn()) return;
     if (!clip) { sayWithPhone(text); return; }
     playClip(clip, my).catch(() => { if (my === seq) sayWithPhone(text); });
   }, delay);
@@ -217,7 +223,35 @@ export async function speak(text, { delay = 0, force = false } = {}) {
 
 export function stopSpeaking() {
   seq++;
+  pending = null;
+  pausedLine = null;
   stopAll();
+  if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
+}
+
+// Pause and Resume in the timed players (Scott, 05/12/2026): a recorded clip
+// stops where it is and carries on from there. A line still waiting for its
+// delay, or said by the phone voice, is said again on Resume.
+export function pauseSpeaking(text) {
+  pausedLine = null;
+  if (source && actx && actx.state === 'running') {
+    actx.suspend().catch(() => {});
+    pausedLine = { clip: true };
+    return;
+  }
+  const again = pending || (synth() && synth().speaking ? { text, force: false } : null);
+  seq++;
+  pending = null;
+  stopAll();
+  if (again && again.text) pausedLine = again;
+}
+
+export function resumeSpeaking() {
+  const p = pausedLine;
+  pausedLine = null;
+  if (!p) return;
+  if (p.clip) { if (actx) actx.resume().catch(() => {}); return; }
+  speak(p.text, { delay: 200, force: p.force });
 }
 
 // Forget the picked voice so a change in Settings applies straight away.
