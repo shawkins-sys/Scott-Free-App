@@ -222,7 +222,9 @@ export async function runMeditation(id) {
       // it is time to tense a muscle group).
       if (i > 0 && timed && ctx) playBowl(ctx, step.tense ? { pitch: 392, level: 0.6, length: 3 } : { pitch: 196 });
       // Voice a moment after the bowl so they do not overlap.
-      say(i, i > 0 && timed && ctx ? 900 : 300);
+      // Tap-through (5-4-3-2-1): the line plays straight from the tap, as Android
+      // only lets this one sound when it starts inside the tap (Scott, 05/12/2026).
+      say(i, !timed ? 0 : i > 0 && ctx ? 900 : 300);
     };
 
     // Timed: move on when each step's time is up; the ring empties as it goes.
@@ -270,7 +272,17 @@ export async function runMeditation(id) {
       if (index >= ex.steps.length - 1) finish(); else show(index + 1);
     });
 
-    show(0);
-    if (timed) { stepStart = performance.now(); raf = requestAnimationFrame(frame); }
+    // Tap-through: a Begin screen first, so the first line also starts from a tap.
+    const ready = () => {
+      roundEl.textContent = '';
+      bigEl.textContent = '';
+      el.classList.add('meditate-plain');
+      titleEl.textContent = ex.title;
+      textEl.textContent = ex.blurb;
+      nextBtn.textContent = 'Begin';
+    };
+
+    if (timed) { show(0); stepStart = performance.now(); raf = requestAnimationFrame(frame); }
+    else ready();
   });
 }
