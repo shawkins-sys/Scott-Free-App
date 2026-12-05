@@ -104,7 +104,9 @@ function renderHubBar(activeId) {
   hubbar.innerHTML =
     btn('home', 'Home', 'home', '#/') +
     // The Money hub does not exist on a wall display (Scott, 16/11/2026).
-    hubs.filter((h) => !h.hidden && !(isWall() && h.id === 'money')).map((h) => btn(h.id, h.title, h.icon, `#/hub/${h.id}`)).join('');
+    // Phone bar: Exercise in place of Tools; Tools opens from Home cards (Scott, 05/12/2026).
+    // The wall display keeps Tools and has no Exercise.
+    hubs.filter((h) => !h.hidden && !(isWall() && h.id === 'money') && h.id !== (isWall() ? 'exercise' : 'plan')).map((h) => btn(h.id, h.title, h.icon, `#/hub/${h.id}`)).join('');
 }
 
 async function renderCalmHome() {
@@ -136,6 +138,7 @@ async function renderHome() {
           <p class="today">${friendlyDate(now)}</p>
           <p class="phrase" id="phrase-slot"></p>
         </div>
+        ${isWall() ? '' : '<a class="pill-btn" href="#/hub/plan">Tools</a>'}
         <button class="pill-btn" id="edit-btn" aria-pressed="false">Edit</button>
       </header>
       <p class="edit-hint" id="edit-hint" hidden>Press and hold a tile to move it, or hold a blue edge to resize. Changes save automatically.</p>
@@ -168,7 +171,7 @@ async function renderHome() {
 
 async function renderHub(id) {
   const entry = hubs.find((h) => h.id === id);
-  if (!entry || (isWall() && id === 'money')) { location.hash = '#/'; return; }
+  if (!entry || (isWall() && (id === 'money' || id === 'exercise'))) { location.hash = '#/'; return; }
   gridCtl = null;
   calmOn = false;
   view.innerHTML = useCalmPage(id) ? `

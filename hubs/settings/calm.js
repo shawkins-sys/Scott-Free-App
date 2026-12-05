@@ -10,7 +10,6 @@ const DESC = {
   timers: 'Quick start times',
   morning: 'Topics and sections',
   breathing: 'Gentle vibration',
-  exercise: 'Step a move down a level',
   homestyle: 'Calm or tiles',
   background: 'Scenes and rotation',
   photos: 'Slideshow and import',

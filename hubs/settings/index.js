@@ -15,7 +15,6 @@ import { renderBackupSettings } from './backup.js';
 import { renderSlideshowSettings } from './slideshow.js';
 import { renderFramingSettings } from './framing.js';
 import { renderTimerSettings } from './timers.js';
-import { renderExerciseSettings } from './exercise.js';
 import { renderMorningSettings } from './morning.js';
 import { renderReminderSettings } from './reminder.js';
 import { renderHomeStyleSettings } from './homestyle.js';
@@ -344,7 +343,6 @@ const SECTIONS = [
   { id: 'wall', group: 'device', title: 'Wall display', render: renderWallSettings },
   { id: 'backup', group: 'device', title: 'Backup and export', render: renderBackupSettings },
   { id: 'breathing', group: 'routine', title: 'Breathing', render: renderBreathingSettings },
-  { id: 'exercise', group: 'routine', title: 'Morning exercises', render: renderExerciseSettings },
   { id: 'photos', group: 'custom', title: 'Photos', render: renderPhotosSettings,
     // Open automatically during the Google Photos flow.
     autoOpen: () => !!(sessionStorage.getItem('sf-g-resume') || sessionStorage.getItem('sf-g-session')) },

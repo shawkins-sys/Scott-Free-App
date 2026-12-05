@@ -12,8 +12,6 @@ import { renderTrends } from './trends.js';
 import { isWall } from '../../core/device.js';
 import { runBreathing } from '../../core/breathing.js';
 import { EXERCISES, runMeditation } from '../../core/meditation.js';
-import { runExercise } from '../../core/exercise.js';
-import { ROUTINES, getExerciseState, nextRoutineId, routineSeconds } from '../../core/exercise-data.js';
 import { listReviews, buildSnapshot, reviewHtml, weekStartOf, syncReviews } from '../../core/weekly.js';
 
 // Weekly review card: this week so far (not saved) and Past reviews, newest first.
@@ -159,24 +157,6 @@ async function renderHistory(card, onToday) {
   };
 }
 
-// Morning exercises card (sf-v145): the next routine (A and B alternate by
-// completed session), when one was last done, and Start.
-async function renderExerciseCard(body) {
-  const st = await getExerciseState();
-  const id = nextRoutineId(st);
-  const r = ROUTINES[id];
-  const mins = Math.round(routineSeconds(id, st) / 60);
-  const last = st.lastDay ? `Last done ${formatKey(st.lastDay)}.` : 'Not done yet.';
-  body.innerHTML = `
-    <p class="ex-card-line"><strong>Next: ${r.title}</strong><br>
-      <span class="muted small">${mins} minutes, no kit needed. ${last}</span></p>
-    <button class="pill-btn" data-exercise>Start</button>`;
-  body.querySelector('[data-exercise]').addEventListener('click', async () => {
-    await runExercise(id);
-    renderExerciseCard(body);
-  });
-}
-
 export default {
   id: 'wellbeing',
   title: 'Wellbeing',
@@ -191,10 +171,7 @@ export default {
       <div class="card collapsible collapsed"><div class="card-row"><h2 class="card-title" role="button" aria-expanded="false">Meditation and grounding</h2></div>
         <ul class="meditate-list">${EXERCISES.map((x) => `
           <li class="meditate-row"><div><strong>${x.title}</strong><p class="muted small">${x.blurb} ${x.length}.</p></div>
-            <button class="pill-btn" data-meditate="${x.id}">Start</button></li>`).join('')}</ul></div>
-      <div class="card collapsible collapsed" id="wb-exercise"><div class="card-row"><h2 class="card-title" role="button" aria-expanded="false">Morning exercises</h2></div>
-        <div data-ex-body><p class="muted small">Loading...</p></div></div>`;
-    renderExerciseCard(container.querySelector('[data-ex-body]'));
+            <button class="pill-btn" data-meditate="${x.id}">Start</button></li>`).join('')}</ul></div>`;
     container.querySelector('[data-breathe]').addEventListener('click', () => runBreathing());
     container.querySelectorAll('[data-meditate]').forEach((b) => b.addEventListener('click', () => runMeditation(b.dataset.meditate)));
     // Weekly review, Box breathing and Meditation open on tapping the heading; closed on
