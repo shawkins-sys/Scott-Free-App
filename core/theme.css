@@ -1117,7 +1117,13 @@ body.wall .mo-story-title { font-size: 1.15rem; }
 .calm-checked { display: inline-flex; align-items: center; gap: 5px; margin: 12px 0 0; font-size: 0.78rem; font-weight: 500; color: var(--muted); }
 .calm-checked[hidden] { display: none; }
 .calm-checked svg { width: 14px; height: 14px; color: var(--lvl-5); }
+/* Six cards under the photo (05/12/2026, Scott): with a photo showing, calm Home
+   is exactly one screen tall and the photo gives way: full 4:3 when there is room,
+   shrinking (not below 170px) when the phrase, Up next or the weekly card need space,
+   so all six cards fit without scrolling. */
+.calm:has(.calm-photo:not([hidden])) { height: calc(100dvh - var(--bar-h) - var(--space) * 3 - env(safe-area-inset-top) - env(safe-area-inset-bottom)); }
 .calm-photo {
+  flex: 0 1 auto; min-height: 170px;
   position: relative; aspect-ratio: 4 / 3; width: 100%;
   border-radius: 20px; overflow: hidden;
   box-shadow: 0 10px 30px rgba(10, 16, 26, 0.25);
@@ -1144,7 +1150,7 @@ body.wall .mo-story-title { font-size: 1.15rem; }
 #calm-cards[hidden] { display: none; }
 .calm-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 4px 0; }
 .calm-card {
-  min-width: 0; overflow: hidden; height: 76px;
+  min-width: 0; overflow: hidden; height: 66px;
   display: flex; flex-direction: row; align-items: center; gap: 12px;
   padding: 0 14px; box-sizing: border-box; text-align: left; text-decoration: none;
   font: inherit; color: var(--text); cursor: pointer;
