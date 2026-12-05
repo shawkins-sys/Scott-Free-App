@@ -1,0 +1,14 @@
+# Recorded voice: source batches
+
+Original ElevenLabs downloads (free plan, Multilingual v2, Scott's saved British female voice, 05/12/2026). Each batch has about 2 seconds of silence between lines. The split, phone-ready clips (mono MP3, 64 kbps) are in `assets/voice/`. Script and file names: `claude/VOICE-CLIPS.md` in the claude.ai Project.
+
+Not used by the app and not in the service worker precache. Kept so clips can be re-split or re-encoded.
+
+| Batch | Lines |
+|---|---|
+| `batch-01.mp3` | senses-01 to senses-07 |
+| `batch-02.mp3` | bodyscan-01 to bodyscan-10 |
+| `batch-03.mp3` | muscle-01 to muscle-16 |
+| `batch-04.mp3` | end-meditation, breathe-in, breathe-hold, breathe-out, end-breathing, preview |
+
+Voice by ElevenLabs (elevenlabs.io). Free-plan audio: non-commercial use with attribution.
