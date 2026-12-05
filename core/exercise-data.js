@@ -52,7 +52,8 @@ export const ROUTINES = {
     id: 'B', title: 'Core and back', short: 'Core and back', // pull, core and back
     moves: [
       { key: 'neckrolls', name: 'Neck and shoulder rolls', cue: 'Slowly roll your head from side to side, then roll your shoulders back.', anim: 'neckrolls', work: 60, tempo: 6 },
-      { key: 'openbook', name: 'Open book rotations', cue: 'Lie on your side, knees bent. Open your top arm across like a book and follow it with your eyes.', anim: 'openbook', work: 30, sides: true, tempo: 6 },
+      // Replaced open book rotations (Scott, 04/12/2026): sideways moves do not animate clearly.
+      { key: 'kneelingsuperman', name: 'Kneeling superman', cue: 'On hands and knees. Reach one arm forward and the opposite leg back, keeping your back flat, then bring them in.', anim: 'kneelingsuperman', work: 30, sides: true, tempo: 4 },
       { key: 'ytw', work: 40, rest: 20, sets: 2, levels: [
         { name: 'Y-T-W raises', cue: 'Lie face down. Lift your arms into a Y, then a T, then a W. Squeeze your shoulder blades.', anim: 'ytw', tempo: 3 },
         { name: 'Y-T-W raises with a hold', cue: 'Face down. Y, T, then W, holding each at the top for two seconds.', anim: 'ytw', tempo: 4 },
