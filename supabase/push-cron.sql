@@ -1,26 +1,25 @@
--- Scott Hub: scheduled check-in reminder (Phase 2, 04/12/2026).
+-- Scott Hub: scheduled check-in reminder (Phase 2, 04/12/2026; revised 05/12/2026).
 -- Run once in the Supabase SQL editor, after supabase/push.sql. Safe to run again.
 -- Every 5 minutes pg_cron calls the push function, which sends the 08:00
 -- reminder and the 10:00 nudge to anyone due, and nothing after 12:00.
+-- 05/12/2026: the Vault check returned false inside its function, so the secret
+-- now sits in a private table (RLS on, no policies: only the server can read it).
 
--- 1. Extensions (also on the dashboard: Database, Extensions).
 create extension if not exists pg_cron;
 create extension if not exists pg_net with schema extensions;
 
--- 2. A random secret, made and kept inside Supabase Vault. Nobody needs to copy it.
-select vault.create_secret(gen_random_uuid()::text || gen_random_uuid()::text, 'push_cron_secret')
-where not exists (select 1 from vault.secrets where name = 'push_cron_secret');
+create table if not exists public.push_cron (
+  id int primary key default 1 check (id = 1),
+  secret text not null
+);
+alter table public.push_cron enable row level security;
+insert into public.push_cron (id, secret)
+values (1, replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''))
+on conflict (id) do nothing;
 
--- 3. The push function checks the secret through this (server only).
-create or replace function public.push_cron_ok(secret text)
-returns boolean language sql security definer set search_path = '' as $$
-  select exists (select 1 from vault.decrypted_secrets
-                 where name = 'push_cron_secret' and decrypted_secret = secret);
-$$;
-revoke execute on function public.push_cron_ok(text) from public, anon, authenticated;
-grant execute on function public.push_cron_ok(text) to service_role;
+-- Earlier Vault version, no longer used.
+drop function if exists public.push_cron_ok(text);
 
--- 4. The schedule: every 5 minutes.
 select cron.unschedule('checkin-reminder')
 where exists (select 1 from cron.job where jobname = 'checkin-reminder');
 select cron.schedule('checkin-reminder', '*/5 * * * *', $job$
@@ -28,7 +27,7 @@ select cron.schedule('checkin-reminder', '*/5 * * * *', $job$
     url := 'https://fkcnfgevtwemgokrjxrk.supabase.co/functions/v1/push',
     headers := jsonb_build_object(
       'Content-Type', 'application/json',
-      'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'push_cron_secret')),
+      'x-cron-secret', (select secret from public.push_cron where id = 1)),
     body := '{"action":"cron"}'::jsonb
   );
 $job$);

@@ -117,7 +117,7 @@ function jwtClaims(jwt: string) {
 
 // ---------- Scheduled run (Phase 2) ----------
 // Called every 5 minutes by pg_cron with header x-cron-secret, checked against
-// the Vault secret push_cron_secret through public.push_cron_ok() (supabase/push-cron.sql).
+// public.push_cron (one row, RLS on with no policies: service role only; supabase/push-cron.sql).
 export const CUTOFF = '12:00'; // nothing is sent after this (keep in step with hubs/settings/reminder.js)
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -196,8 +196,9 @@ if (import.meta.main) Deno.serve(async (req) => {
   // Scheduled run: no user, checked with the cron secret instead.
   if (body.action === 'cron') {
     const secret = (req.headers.get('x-cron-secret') ?? '').trim();
-    const { data: ok } = secret ? await admin.rpc('push_cron_ok', { secret }) : { data: false };
-    if (ok !== true) return json({ result: 'error' }, 401);
+    const { data: row, error: rowErr } = await admin.from('push_cron').select('secret').eq('id', 1).maybeSingle();
+    if (rowErr) console.error('push_cron could not be read', rowErr);
+    if (!secret || !row || row.secret !== secret) return json({ result: 'error', message: 'Cron secret refused' }, 401);
     try { return json({ result: 'ok', ...(await runSchedule(admin)) }); }
     catch (err) { console.error(err); return json({ result: 'error' }, 500); }
   }
