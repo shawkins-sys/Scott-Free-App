@@ -1,7 +1,6 @@
 // Meditation and grounding (Wellbeing page, Scott 26/11/2026).
 // Three guided exercises in a full-screen overlay styled like Box breathing:
-// - 5-4-3-2-1 senses: tap Next to move on (go at your own pace).
-// - Body scan and Muscle release: timed steps that move on by themselves,
+// - 5-4-3-2-1 senses, Body scan and Muscle release: timed steps that move on by themselves,
 //   with a ring showing time left, Pause and Skip.
 // Uses the breathing vibration setting at each step change. Sounds (Settings,
 // Breathing, "Gentle bowl sounds in meditation", default on): a soft singing
@@ -14,17 +13,17 @@ export const EXERCISES = [
   {
     id: 'senses',
     title: '5-4-3-2-1 senses',
-    blurb: 'Grounding through what is around you. Go at your own pace.',
-    length: 'About 2 min',
-    mode: 'tap',
+    blurb: 'Grounding through what is around you. Moves on by itself, so you can close your eyes.',
+    length: 'About 2.5 min',
+    mode: 'timed', // was tap-through; timed so it runs with eyes closed (Scott, 05/12/2026)
     steps: [
-      { title: 'Get settled', text: 'Wherever you are, pause. Take one slow breath in and out.' },
-      { count: 5, title: 'Things you can see', text: 'Look around slowly. Name each one in your head.' },
-      { count: 4, title: 'Things you can feel', text: 'Your feet on the floor, the seat under you, the air on your skin.' },
-      { count: 3, title: 'Things you can hear', text: 'Near or far. Let each sound come and go.' },
-      { count: 2, title: 'Things you can smell', text: 'If nothing comes, think of two smells you like.' },
-      { count: 1, title: 'Thing you can taste', text: 'Or one thing you are grateful for today.' },
-      { title: 'Back to now', text: 'One more slow breath. Notice how you feel.' },
+      { title: 'Get settled', text: 'Wherever you are, pause. Take one slow breath in and out.', secs: 15 },
+      { count: 5, title: 'Things you can see', text: 'Look around slowly. Name each one in your head.', secs: 30 },
+      { count: 4, title: 'Things you can feel', text: 'Your feet on the floor, the seat under you, the air on your skin.', secs: 25 },
+      { count: 3, title: 'Things you can hear', text: 'Near or far. Let each sound come and go.', secs: 25 },
+      { count: 2, title: 'Things you can smell', text: 'If nothing comes, think of two smells you like.', secs: 20 },
+      { count: 1, title: 'Thing you can taste', text: 'Or one thing you are grateful for today.', secs: 20 },
+      { title: 'Back to now', text: 'One more slow breath. Notice how you feel.', secs: 15 },
     ],
   },
   {
