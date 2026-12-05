@@ -64,7 +64,7 @@ async function startView(container, full) {
     if (!container.isConnected) return;
     const r = await spotifyNow();
     if (!container.isConnected) return;
-    if (r.result === 'reconnect') { main.innerHTML = '<p class="muted">Connect Spotify in Settings, Morning music.</p>'; drawn = false; return; }
+    if (r.result === 'reconnect') { main.innerHTML = '<p class="muted">Connect Spotify in Settings, Morning.</p>'; drawn = false; return; }
     if (r.result !== 'ok') { if (!drawn) main.innerHTML = '<p class="muted">Music is not available right now.</p>'; return; }
     const was = JSON.stringify(now);
     now = r.now && r.now.track ? r.now : null;
@@ -72,7 +72,7 @@ async function startView(container, full) {
       recentLoaded = true;
       const rr = await spotifyRecent();
       if (rr.result === 'ok') recent = rr.recent;
-      else if (rr.result === 'scope') say('Reconnect Spotify in Settings, Morning music, to show your last played track.');
+      else if (rr.result === 'scope') say('Reconnect Spotify in Settings, Morning, to show your last played track.');
       if (!container.isConnected) return;
       drawn = false;
     }

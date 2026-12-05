@@ -1,4 +1,4 @@
-// Settings, Daily routine, "Check-in reminder" (Scott, 03/12/2026).
+// Settings, Check-in, "Check-in reminder" (Scott, 03/12/2026).
 // On/off is per phone; times are saved to the account. Phone only.
 import { pushSupport, reminderOnHere, turnOn, turnOff, sendTest, getReminder, saveReminder } from '../../core/push.js';
 

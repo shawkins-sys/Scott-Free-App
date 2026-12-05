@@ -282,7 +282,7 @@ async function renderPhotosSettings(container) {
     }
 }
 
-// Breathing section: vibration, meditation bowl sounds and spoken guidance.
+// Sounds and voice section (was Breathing): vibration, bowl sounds and spoken guidance.
 async function renderBreathingSettings(body) {
   const s = await getBreathingSettings();
   body.innerHTML = `
@@ -306,8 +306,7 @@ async function renderBreathingSettings(body) {
   block.innerHTML = `
     <label class="check"><input type="checkbox" name="voice"${v.voiceOn() ? ' checked' : ''}> Spoken guidance in meditation and exercises (also the speaker button on each)</label>
     <p class="small">Voice: recorded (ElevenLabs) for meditation and exercises.</p>
-    <button class="pill-btn" type="button" data-preview>Preview voice</button>
-    <p class="muted small">Voice by ElevenLabs (elevenlabs.io)</p>`;
+    <button class="pill-btn" type="button" data-preview>Preview voice</button>`;
   body.appendChild(block);
   block.querySelector('[name=voice]').addEventListener('change', (e) => v.setVoiceOn(e.target.checked));
   block.querySelector('[data-preview]').addEventListener('click', () => v.speak('Get comfortable. Let your shoulders drop, and breathe slowly.', { force: true }));
@@ -316,52 +315,88 @@ async function renderBreathingSettings(body) {
 // ---------- Settings page: collapsible sections under group headings, ----------
 // ---------- each section loaded when first opened ----------
 
-// Groups agreed with Scott (21/11/2026). Sign out sits under Device and security.
+// Morning page and Morning music on one page (Scott, 05/12/2026).
+async function renderMorningAll(body) {
+  body.innerHTML = '<div class="set-part"></div><h3 class="set-sub">Music</h3><div class="set-part"></div>';
+  const [page, music] = body.querySelectorAll('.set-part');
+  await Promise.all([renderMorningSettings(page), renderMusicSettings(music)]);
+}
+
+// Appearance: Home style, Background, Photos and Photo framing on one page
+// (Scott, 05/12/2026). Each part loads on its own, so one failing leaves the
+// rest working. Framing loads its photo grid only when asked, to keep the page light.
+async function renderAppearance(body) {
+  const phone = !isWall() && isPhoneDevice();
+  const parts = [
+    phone && ['Home style', renderHomeStyleSettings, ' <span class="set-tag">Phone only</span>'],
+    ['Background', renderBackgroundSettings],
+    ['Photos', renderPhotosSettings],
+    ['Photo framing', (el) => {
+      el.innerHTML = '<p class="muted small">Choose which part of each photo stays in view on the Home photo card.</p><button class="pill-btn" type="button">Show photos to frame</button>';
+      el.querySelector('button').addEventListener('click', () => renderFramingSettings(el), { once: true });
+    }],
+  ].filter(Boolean);
+  body.innerHTML = parts.map(([title, , tag = ''], i) => `<h3 class="set-sub${i ? '' : ' first'}">${title}${tag}</h3><div class="set-part"></div>`).join('');
+  const els = body.querySelectorAll('.set-part');
+  await Promise.all(parts.map(([title, render], i) => Promise.resolve(render(els[i])).catch((err) => {
+    console.error(`Appearance part ${title} failed`, err);
+    els[i].innerHTML = '<p class="muted small">Not available right now. Go back and try again.</p>';
+  })));
+}
+
+// Groups follow the app bar (Scott, 05/12/2026). Sign out sits under This device.
 const GROUPS = [
-  { id: 'routine', title: 'Daily routine' },
-  { id: 'custom', title: 'Customisation' },
-  { id: 'device', title: 'Device and security' },
+  { id: 'checkin', title: 'Check-in' },
+  { id: 'morning', title: 'Morning' },
+  { id: 'mind', title: 'Mind and Body' },
+  { id: 'tools', title: 'Tools' },
+  { id: 'look', title: 'Appearance' },
+  { id: 'device', title: 'This device' },
 ];
 
+// tag: which device an entry applies to. href: a row that opens another page.
 const SECTIONS = [
-  { id: 'music', group: 'routine', title: 'Morning music', render: renderMusicSettings,
+  { id: 'reminder', group: 'checkin', title: 'Check-in reminder', tag: 'Phone only', render: renderReminderSettings },
+  { id: 'habits', group: 'checkin', title: 'Habits', render: renderHabitSettings },
+  { id: 'phrases', group: 'checkin', title: 'Daily phrases', render: renderPhraseSettings },
+  { id: 'morning', group: 'morning', title: 'Morning', render: renderMorningAll,
     // Open automatically when coming back from Spotify.
     autoOpen: () => !!sessionStorage.getItem('sf-spotify-return') },
-  { id: 'reminder', group: 'routine', title: 'Check-in reminder', render: renderReminderSettings },
-  { id: 'phrases', group: 'routine', title: 'Daily phrases', render: renderPhraseSettings },
-  { id: 'habits', group: 'routine', title: 'Habits', render: renderHabitSettings },
-  { id: 'timers', group: 'routine', title: 'Timer presets', render: renderTimerSettings },
-  { id: 'morning', group: 'routine', title: 'Morning page', render: renderMorningSettings },
-  { id: 'homestyle', group: 'custom', title: 'Home style', render: renderHomeStyleSettings },
-  { id: 'background', group: 'custom', title: 'Background', render: renderBackgroundSettings },
-  { id: 'lock', group: 'device', title: 'App lock', render: renderLockSettings },
-  { id: 'wall', group: 'device', title: 'Wall display', render: renderWallSettings },
-  { id: 'backup', group: 'device', title: 'Backup and export', render: renderBackupSettings },
-  { id: 'breathing', group: 'routine', title: 'Breathing', render: renderBreathingSettings },
-  { id: 'photos', group: 'custom', title: 'Photos', render: renderPhotosSettings,
+  { id: 'sounds', group: 'mind', title: 'Sounds and voice', render: renderBreathingSettings },
+  { id: 'exercise', group: 'mind', title: 'Exercise settings', href: '#/hub/exercise' },
+  { id: 'timers', group: 'tools', title: 'Timer presets', render: renderTimerSettings },
+  { id: 'look', group: 'look', title: 'Appearance', render: renderAppearance,
     // Open automatically during the Google Photos flow.
     autoOpen: () => !!(sessionStorage.getItem('sf-g-resume') || sessionStorage.getItem('sf-g-session')) },
-  { id: 'framing', group: 'custom', title: 'Photo framing', render: renderFramingSettings },
+  { id: 'lock', group: 'device', title: 'App lock', tag: 'This device', render: renderLockSettings },
+  { id: 'wall', group: 'device', title: 'Wall display', tag: 'Wall', render: renderWallSettings },
+  { id: 'backup', group: 'device', title: 'Backup and export', render: renderBackupSettings },
 ];
+
+const tagHtml = (sec) => (sec.tag ? ` <span class="set-tag">${sec.tag}</span>` : '');
 
 export default {
   id: 'settings',
   title: 'Settings',
   async render(container) {
-    // A wall display has no money settings and no app lock.
-    const sections = SECTIONS.filter((sec) => !(isWall() && (sec.id === 'pay' || sec.id === 'lock'))
-      && !((sec.id === 'homestyle' || sec.id === 'reminder') && (isWall() || !isPhoneDevice()))); // phone only
-    const secHtml = (sec) => `
+    const wall = isWall();
+    const sections = SECTIONS.filter((sec) => !(wall && (sec.id === 'lock' || sec.id === 'exercise')) // no app lock or Mind and Body on the wall
+      && !(sec.id === 'reminder' && (wall || !isPhoneDevice()))) // phone only
+      .map((sec) => (wall && sec.id === 'wall' ? { ...sec, tag: '' } : sec)); // the wall needs no "Wall" label
+    const { fillSummaries, fillAbout } = await import(new URL('./summaries.js', import.meta.url).href);
+    const secHtml = (sec) => (sec.href
+      ? `<a class="card set-sec set-link" href="${sec.href}"><span class="set-head"><span>${sec.title}</span><small class="set-sum">Session length, levels and moves, on Mind and Body</small></span></a>`
+      : `
       <details class="card set-sec" data-sec="${sec.id}">
-        <summary class="set-head">${sec.title}</summary>
+        <summary class="set-head"><span>${sec.title}${tagHtml(sec)}</span><small class="set-sum" data-sum="${sec.id}"></small></summary>
         <div class="set-body"></div>
-      </details>`;
-    // Groups in order; a group with no sections on this device (Money on the wall) is left out.
+      </details>`);
+    // Groups in order; a group with no sections on this device is left out.
     // Calm style: a list of sections, each opening its own page (hubs/settings/calm.js).
     if (container.closest('.calm-page')) {
       const { renderCalmSettings } = await import(new URL('./calm.js', import.meta.url).href);
       renderCalmSettings(container, {
-        groups: GROUPS, sections,
+        groups: GROUPS, sections, tagHtml, fillSummaries, fillAbout,
         onSignOut: () => { if (!confirm('Sign out of Scott Hub on this device?')) return; clearLock(); signOut(); },
       });
       return;
@@ -370,8 +405,11 @@ export default {
       const inGroup = sections.filter((sec) => sec.group === g.id);
       const signout = g.id === 'device' ? '<p class="signout"><button class="link-btn" id="signout-btn">Sign out</button></p>' : '';
       if (!inGroup.length && !signout) return '';
-      return `<section class="set-group"><h2 class="set-group-title">${g.title}</h2>${inGroup.map(secHtml).join('')}${signout}</section>`;
-    }).join('');
+      const solo = inGroup.length === 1 && inGroup[0].title === g.title; // Appearance: no repeated heading
+      return `<section class="set-group">${solo ? '' : `<h2 class="set-group-title">${g.title}</h2>`}${inGroup.map(secHtml).join('')}${signout}</section>`;
+    }).join('') + '<p class="set-about muted small"></p>';
+    fillSummaries(container);
+    fillAbout(container.querySelector('.set-about'));
     // Sign out lives here (moved from Home, Scott 21/11/2026). Clears this device's app lock too.
     container.querySelector('#signout-btn').addEventListener('click', () => {
       if (!confirm('Sign out of Scott Hub on this device?')) return;
@@ -380,6 +418,7 @@ export default {
     });
 
     for (const sec of sections) {
+      if (sec.href) continue;
       const el = container.querySelector(`[data-sec="${sec.id}"]`);
       const body = el.querySelector('.set-body');
       let loaded = false;

@@ -10,7 +10,7 @@ async function renderFrameControls(el) {
   let cfg = await loadFrameSettings();
   el.innerHTML = `
     <h3 class="w-head">Photo frame</h3>
-    <p class="muted small">After 5 minutes with no touches, the wall display shows your photos full screen with a small clock. Tap anywhere to return. It uses the Wall display slideshow settings in Settings, Photos.</p>
+    <p class="muted small">After 5 minutes with no touches, the wall display shows your photos full screen with a small clock. Tap anywhere to return. It uses the Wall display slideshow settings in Settings, Appearance, Photos.</p>
     <label class="check"><input type="checkbox" name="frameOn"${cfg.on ? ' checked' : ''}> Photo frame on the wall display</label>
     <label class="check"><input type="checkbox" name="dimOn"${cfg.dimOn ? ' checked' : ''}> Dim the photos overnight</label>
     <div class="field-pair frame-hours">
