@@ -64,7 +64,8 @@ export const ROUTINES = {
         { name: 'Superman with arm pulses', cue: 'Hold the superman and pulse your arms in small lifts.', anim: 'superman-pulse', tempo: 1.5 },
         { name: 'Long superman hold', cue: 'Lift your arms, chest and legs, and hold for the full 40 seconds.', anim: 'superman', tempo: 6, work: 40, rest: 5 },
       ] },
-      { key: 'snowangels', name: 'Reverse snow angels', cue: 'Face down, arms lifted. Sweep them from your hips to overhead and back.', anim: 'snowangels', work: 40, rest: 20, tempo: 4 },
+      // Replaced reverse snow angels (Scott, 05/12/2026): it could not be animated clearly.
+      { key: 'chestlift', name: 'Prone chest lift', cue: 'Lie face down, forearms on the mat in front of you. Lift your chest a little and squeeze your shoulder blades back, then lower slowly.', anim: 'chestlift', work: 40, rest: 20, tempo: 4 },
       { key: 'plank', tempo: 6, levels: [
         { name: 'Plank', cue: 'Forearms down, body straight, tummy tight. Breathe steadily.', anim: 'plank', work: 40, rest: 20 },
         { name: 'Plank, 50 seconds', cue: 'Forearms down, body straight, tummy tight. Breathe steadily.', anim: 'plank', work: 50, rest: 10 },

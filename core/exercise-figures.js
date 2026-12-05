@@ -288,6 +288,8 @@ const FRAMES = {
   ytw: { src: 'ytw.webp', cols: 8, rows: 8, count: 58, w: 640, h: 360 },
   // 05/12/2026: Gemini GIF from Scott, superman lift and hold, first 18 frames forward then back (34).
   superman: { src: 'superman.webp', cols: 6, rows: 6, count: 34, w: 640, h: 360 },
+  // 05/12/2026: Gemini GIF from Scott, prone chest lift (replaced snow angels), frames 0 to 19 forward then back, 38 frames at 480 x 270.
+  chestlift: { src: 'chestlift.webp', cols: 8, rows: 5, count: 38, w: 640, h: 360 },
 };
 
 export const hasFigure = (id) => !!FIGURES[id] || !!FRAMES[id];
