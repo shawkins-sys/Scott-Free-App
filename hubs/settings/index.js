@@ -305,7 +305,7 @@ async function renderBreathingSettings(body) {
   block.className = 'voice-settings';
   block.innerHTML = `
     <label class="check"><input type="checkbox" name="voice"${v.voiceOn() ? ' checked' : ''}> Spoken guidance in meditation and exercises (also the speaker button on each)</label>
-    <p class="small">Voice: recorded (ElevenLabs) for meditation. Exercise lines use the phone voice for now.</p>
+    <p class="small">Voice: recorded (ElevenLabs) for meditation and exercises.</p>
     <button class="pill-btn" type="button" data-preview>Preview voice</button>
     <p class="muted small">Voice by ElevenLabs (elevenlabs.io)</p>`;
   body.appendChild(block);

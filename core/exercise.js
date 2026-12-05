@@ -110,7 +110,7 @@ export async function runExercise(routineId, { minutes = 10, move = null } = {})
       }
       const next = parts[i + 1];
       if (!next) return 'Rest.';
-      if (next.mi === p.mi) return 'Rest. One more set to come.';
+      if (next.mi === p.mi) return 'Rest. Next set coming up.'; // was "One more set to come" (Scott, 05/12/2026)
       return `Rest. Next, ${moves[next.mi].name}.`;
     };
     const announce = (i, delay) => speak(line(i), { delay });

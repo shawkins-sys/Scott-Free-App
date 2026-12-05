@@ -1,7 +1,7 @@
 // Spoken guidance for Box breathing, the meditations and the exercises.
 // Recorded voice (Scott, 05/12/2026): lines with a recorded clip in
 // assets/voice/ (ElevenLabs, a calm British female voice) play the clip; any
-// other line (the exercise cues, until they are recorded) uses the phone's own
+// other line (a move added or renamed later, until it is recorded) uses the phone's own
 // speech voice (Web Speech API). Callers only use speak(), stopSpeaking(),
 // voiceOn() and setVoiceOn(); a line is matched to its clip by its words.
 // Script and file names: claude/VOICE-CLIPS.md in the claude.ai Project.
@@ -122,6 +122,18 @@ const CLIP_LINES = [
   ['ex-next-plank-60-seconds', "Rest. Next, Plank, 60 seconds."],
   ['ex-next-cobra-stretch', "Rest. Next, Cobra stretch."],
   ['ex-next-cross-body-shoulder-stretch', "Rest. Next, Cross-body shoulder stretch."],
+  // Exercise (Part 2), batch 10
+  ['ex-switch-sides', "Switch sides."],
+  ['ex-set-2', "Set 2. Go."],
+  ['ex-set-3', "Set 3. Go."],
+  ['ex-set-4', "Set 4. Go."],
+  ['ex-set-5', "Set 5. Go."],
+  ['ex-set-6', "Set 6. Go."],
+  ['ex-set-7', "Set 7. Go."],
+  ['ex-set-8', "Set 8. Go."],
+  ['ex-rest', "Rest."],
+  ['ex-rest-more', "Rest. Next set coming up."],
+  ['ex-end-session', "Well done. Session complete."],
 ];
 // Words only: lower case, digits 1 to 5 as words, no punctuation. So the
 // app's "5 things you can see." and "Hands. tense." match the script.
