@@ -55,9 +55,9 @@ export const ROUTINES = {
       // Replaced open book rotations (Scott, 04/12/2026): sideways moves do not animate clearly.
       { key: 'kneelingsuperman', name: 'Kneeling superman', cue: 'On hands and knees. Reach one arm forward and the opposite leg back, keeping your back flat, then bring them in.', anim: 'kneelingsuperman', work: 30, sides: true, tempo: 4 },
       { key: 'ytw', work: 40, rest: 20, sets: 2, levels: [
-        { name: 'Y-T-W raises', cue: 'Lie face down. Lift your arms into a Y, then a T, then a W. Squeeze your shoulder blades.', anim: 'ytw', tempo: 3 },
-        { name: 'Y-T-W raises with a hold', cue: 'Face down. Y, T, then W, holding each at the top for two seconds.', anim: 'ytw', tempo: 4 },
-        { name: 'Y-T-W raises, long hold', cue: 'Face down. Y, T, then W, holding each at the top for three seconds.', anim: 'ytw', tempo: 5 },
+        { name: 'Y-T-W raises', cue: 'Lie face down. Lift your arms into a Y, then a T, then a W. Squeeze your shoulder blades.', anim: 'ytw', tempo: 8 }, // one loop = Y, T, W and back
+        { name: 'Y-T-W raises with a hold', cue: 'Face down. Y, T, then W, holding each at the top for two seconds.', anim: 'ytw', tempo: 10 },
+        { name: 'Y-T-W raises, long hold', cue: 'Face down. Y, T, then W, holding each at the top for three seconds.', anim: 'ytw', tempo: 12 },
       ] },
       { key: 'superman', work: 30, rest: 15, sets: 2, levels: [
         { name: 'Superman hold', cue: 'Lie face down. Lift your arms, chest and legs a little, and hold.', anim: 'superman', tempo: 6 },

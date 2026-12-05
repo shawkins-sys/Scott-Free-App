@@ -284,6 +284,8 @@ const FRAMES = {
   neckrolls: { src: 'neckrolls.webp', cols: 6, rows: 5, count: 30, w: 640, h: 360 },
   // 05/12/2026: Gemini GIF from Scott, kneeling superman (bird dog), one reach per loop, 30 frames.
   kneelingsuperman: { src: 'kneelingsuperman.webp', cols: 6, rows: 5, count: 30, w: 640, h: 360 },
+  // 05/12/2026: Gemini GIF from Scott, Y-T-W played forward then back (58 frames, 8 x 8 sheet).
+  ytw: { src: 'ytw.webp', cols: 8, rows: 8, count: 58, w: 640, h: 360 },
 };
 
 export const hasFigure = (id) => !!FIGURES[id] || !!FRAMES[id];
