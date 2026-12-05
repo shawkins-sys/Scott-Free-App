@@ -1,4 +1,4 @@
-// Meditation and grounding (Wellbeing page, Scott 26/11/2026).
+// Meditation and Grounding (on Mind and Body since 05/12/2026; first built on Wellbeing, Scott 26/11/2026).
 // Three guided exercises in a full-screen overlay styled like Box breathing:
 // - 5-4-3-2-1 senses, Body scan and Muscle release: timed steps that move on by themselves,
 //   with a ring showing time left, Pause and Skip.

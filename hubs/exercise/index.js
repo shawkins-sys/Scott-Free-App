@@ -27,7 +27,7 @@ const calmItems = () => CALM_ORDER.map((id) => (id === 'breathing' ? BREATHING :
   .concat(EXERCISES.filter((x) => !CALM_ORDER.includes(x.id)));
 const calmHtml = () => `
     <div class="card collapsible collapsed">
-      <div class="card-row"><h2 class="card-title" role="button" aria-expanded="false">Meditation and grounding</h2></div>
+      <div class="card-row"><h2 class="card-title" role="button" aria-expanded="false">Meditation and Grounding</h2></div>
       <ul class="meditate-list">${calmItems().map((x) => `
         <li class="meditate-row"><div><strong>${x.title}</strong><p class="muted small">${x.blurb} ${x.length}.</p></div>
           <button type="button" class="pill-btn" data-calm="${x.id}">Start</button></li>`).join('')}</ul>

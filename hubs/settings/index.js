@@ -286,7 +286,7 @@ async function renderPhotosSettings(container) {
 async function renderBreathingSettings(body) {
   const s = await getBreathingSettings();
   body.innerHTML = `
-    <p class="muted small">Box breathing runs after the check-in when emotional or work stress is 5, and any time from the Wellbeing hub. These settings also apply to Meditation and grounding.</p>
+    <p class="muted small">Box breathing runs after the check-in when emotional or work stress is 5, and any time from Mind and Body. These settings also apply to Meditation and Grounding and the exercises.</p>
     <label class="check"><input type="checkbox" name="vibrate"${s.vibrate ? ' checked' : ''}> Gentle vibration at each step</label>
     <label class="check"><input type="checkbox" name="chime"${s.chime ? ' checked' : ''}> Gentle bowl sounds in meditation and Box breathing (each step and the end)</label>
     <p class="form-msg" aria-live="polite"></p>`;

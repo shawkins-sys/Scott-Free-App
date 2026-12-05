@@ -2,7 +2,7 @@
 // Each day is coloured by that morning's mood; tap a day to see its check-in.
 // Phrase management moved to Settings (15/11/2026).
 // Phase 8: Trends card. Weekly review follows. Check-in data only: Box breathing
-// and Meditation and grounding moved to Mind and Body (Scott, 05/12/2026).
+// and Meditation and Grounding moved to Mind and Body (Scott, 05/12/2026).
 import { METRICS, getTodayCheckin, listCheckins, esc, levelOf } from '../../core/wellbeing.js';
 import { renderCheckinForm, sleepOutOfRange } from '../../core/checkin.js';
 import { openOverlay } from '../../core/overlay.js';
