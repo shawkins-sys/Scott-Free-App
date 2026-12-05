@@ -59,11 +59,22 @@ const CLIP_LINES = [
   ['breathe-out', 'Breathe out.'],
   ['end-breathing', 'Well done.'],
   ['preview', 'Get comfortable. Let your shoulders drop, and breathe slowly.'],
+  // Exercise (Part 2), batch 5
+  ['ex-shoulder-rolls-and-arm-circles', "Shoulder rolls and arm circles. Roll your shoulders back a few times, then make slow, big circles with your arms."],
+  ['ex-cat-cow', "Cat-cow. On hands and knees. Round your back up, then let it dip as you lift your head."],
+  ['ex-incline-press-ups', "Incline press-ups. Hands on a worktop or bed edge. Lower your chest slowly, then push back up."],
+  ['ex-knee-press-ups', "Knee press-ups. Knees down, body straight from knees to head. Lower slowly, push back up."],
+  ['ex-press-ups', "Press-ups. Body straight, hands under your shoulders. Lower slowly, push back up."],
+  ['ex-pike-hold', "Pike hold. Hips high, arms straight. Push the floor away and breathe."],
+  ['ex-partial-pike-press-ups', "Partial pike press-ups. Hips high. Bend your elbows a little to lower your head, then press up."],
+  ['ex-pike-press-ups', "Pike press-ups. Hips high. Lower your head towards the floor, then press back up."],
+  ['ex-plank-shoulder-taps', "Plank shoulder taps. High plank. Tap the opposite shoulder, keeping your hips still."],
+  ['ex-tricep-dips-knees-bent', "Tricep dips, knees bent. Hands on a chair or bed edge, knees bent. Lower slowly, then push up."],
 ];
 // Words only: lower case, digits 1 to 5 as words, no punctuation. So the
 // app's "5 things you can see." and "Hands. tense." match the script.
 const NUM = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five' };
-const norm = (t) => String(t).toLowerCase().replace(/\b([1-5])\b/g, (_, d) => NUM[d]).replace(/[^a-z]+/g, ' ').trim();
+const norm = (t) => String(t).toLowerCase().replace(/\b([1-5])\b/g, (_, d) => NUM[d]).replace(/[^a-z0-9]+/g, ' ').trim(); // other numbers kept (Plank, 50 / 60 seconds)
 const CLIPS = new Map(CLIP_LINES.map(([file, words]) => [norm(words), `${CLIP_DIR}${file}.mp3`]));
 export const clipFor = (text) => CLIPS.get(norm(text)) || '';
 
