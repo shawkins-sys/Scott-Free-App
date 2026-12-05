@@ -1,12 +1,12 @@
-// Spoken guidance for Box breathing and the meditations (Scott, 03/12/2026).
-// Uses the phone's own speech voice (Web Speech API): free, offline, no setup.
-// A British female voice is preferred; Android does not say which voices are
-// female, so a likely one is picked and Settings, Breathing lets Scott choose.
-// Designed so recorded clips can replace it later: callers only use speak(),
-// stopSpeaking(), voiceOn() and setVoiceOn().
+// Spoken guidance for Box breathing, the meditations and the exercises.
+// Recorded voice (Scott, 05/12/2026): lines with a recorded clip in
+// assets/voice/ (ElevenLabs, a calm British female voice) play the clip; any
+// other line (the exercise cues, until they are recorded) uses the phone's own
+// speech voice (Web Speech API). Callers only use speak(), stopSpeaking(),
+// voiceOn() and setVoiceOn(); a line is matched to its clip by its words.
+// Script and file names: claude/VOICE-CLIPS.md in the claude.ai Project.
 //
-// On or off is remembered on this phone (`sf-voice`, default on); the chosen
-// voice too (`sf-voice-name`), as voices differ between devices.
+// On or off is remembered on this phone (`sf-voice`, default on).
 
 const ON_KEY = 'sf-voice';
 const NAME_KEY = 'sf-voice-name';
@@ -14,7 +14,58 @@ const RATE = 0.86;  // a little slower than normal speech
 const PITCH = 0.95; // a touch lower, softer
 
 const synth = () => ('speechSynthesis' in window ? window.speechSynthesis : null);
-export const voiceSupported = () => !!synth() && 'SpeechSynthesisUtterance' in window;
+const ttsSupported = () => !!synth() && 'SpeechSynthesisUtterance' in window;
+export const voiceSupported = () => ttsSupported() || 'Audio' in window;
+
+// Recorded clips: file name and the words spoken (as in claude/VOICE-CLIPS.md).
+const CLIP_DIR = './assets/voice/';
+const CLIP_LINES = [
+  ['senses-01', 'Get settled. Wherever you are, pause. Take one slow breath in and out.'],
+  ['senses-02', 'Five things you can see. Look around slowly. Name each one in your head.'],
+  ['senses-03', 'Four things you can feel. Your feet on the floor, the seat under you, the air on your skin.'],
+  ['senses-04', 'Three things you can hear. Near or far. Let each sound come and go.'],
+  ['senses-05', 'Two things you can smell. If nothing comes, think of two smells you like.'],
+  ['senses-06', 'One thing you can taste. Or one thing you are grateful for today.'],
+  ['senses-07', 'Back to now. One more slow breath. Notice how you feel.'],
+  ['bodyscan-01', 'Get comfortable. Sit or lie down. Let your eyes close or soften.'],
+  ['bodyscan-02', 'Your breath. Notice your breathing. No need to change it.'],
+  ['bodyscan-03', 'Feet and toes. Notice any warmth, pressure or tingling. Let them soften.'],
+  ['bodyscan-04', 'Legs. Calves, knees, thighs. Let them feel heavy.'],
+  ['bodyscan-05', 'Hips and lower back. Notice where you are supported. Let go a little more.'],
+  ['bodyscan-06', 'Stomach and chest. Feel them rise and fall with each breath.'],
+  ['bodyscan-07', 'Hands and arms. Fingers, palms, wrists, up to the elbows and shoulders.'],
+  ['bodyscan-08', 'Shoulders and neck. Let your shoulders drop away from your ears.'],
+  ['bodyscan-09', 'Face and jaw. Unclench your jaw. Soften your forehead and eyes.'],
+  ['bodyscan-10', 'Whole body. Feel your whole body at once, breathing and at rest.'],
+  ['muscle-01', 'Get comfortable. Sit or lie down. Breathe slowly. Tense gently, never to the point of pain.'],
+  ['muscle-02', 'Hands. Tense. Make tight fists. Hold it.'],
+  ['muscle-03', 'Hands. Release. Let go all at once. Notice the difference.'],
+  ['muscle-04', 'Arms. Tense. Bend your elbows and tighten your upper arms. Hold it.'],
+  ['muscle-05', 'Arms. Release. Let go all at once. Notice the difference.'],
+  ['muscle-06', 'Shoulders. Tense. Lift your shoulders up towards your ears. Hold it.'],
+  ['muscle-07', 'Shoulders. Release. Let go all at once. Notice the difference.'],
+  ['muscle-08', 'Face. Tense. Scrunch your eyes and press your lips together. Hold it.'],
+  ['muscle-09', 'Face. Release. Let go all at once. Notice the difference.'],
+  ['muscle-10', 'Stomach. Tense. Pull your stomach in tight. Hold it.'],
+  ['muscle-11', 'Stomach. Release. Let go all at once. Notice the difference.'],
+  ['muscle-12', 'Legs. Tense. Press your knees together and tighten your thighs. Hold it.'],
+  ['muscle-13', 'Legs. Release. Let go all at once. Notice the difference.'],
+  ['muscle-14', 'Feet. Tense. Curl your toes down. Hold it.'],
+  ['muscle-15', 'Feet. Release. Let go all at once. Notice the difference.'],
+  ['muscle-16', 'Whole body. Let your whole body feel loose and heavy. Breathe slowly.'],
+  ['end-meditation', 'Well done. Take a moment before you carry on.'],
+  ['breathe-in', 'Breathe in.'],
+  ['breathe-hold', 'Hold.'],
+  ['breathe-out', 'Breathe out.'],
+  ['end-breathing', 'Well done.'],
+  ['preview', 'Get comfortable. Let your shoulders drop, and breathe slowly.'],
+];
+// Words only: lower case, digits 1 to 5 as words, no punctuation. So the
+// app's "5 things you can see." and "Hands. tense." match the script.
+const NUM = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five' };
+const norm = (t) => String(t).toLowerCase().replace(/\b([1-5])\b/g, (_, d) => NUM[d]).replace(/[^a-z]+/g, ' ').trim();
+const CLIPS = new Map(CLIP_LINES.map(([file, words]) => [norm(words), `${CLIP_DIR}${file}.mp3`]));
+export const clipFor = (text) => CLIPS.get(norm(text)) || '';
 
 export function voiceOn() {
   try { return localStorage.getItem(ON_KEY) !== 'off'; } catch { return true; }
@@ -63,30 +114,51 @@ async function pickVoice() {
 }
 
 let timer = 0;
-// Says the text (after `delay` ms, so it does not talk over the bowl).
-// Anything already being said is stopped first. `force` speaks even when the
-// voice is switched off (Settings preview).
-export async function speak(text, { delay = 0, force = false } = {}) {
-  const s = synth();
-  if (!s || !text || (!force && !voiceOn())) return;
+let seq = 0;       // bumped by every speak() and stopSpeaking(), so a late clip never plays
+let audio = null;  // one reused audio element for the recorded clips
+
+function stopAll() {
   clearTimeout(timer);
-  s.cancel();
+  if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); }
+  const s = synth();
+  if (s) s.cancel();
+}
+
+async function sayWithPhone(text) {
+  const s = synth();
+  if (!s || !ttsSupported()) return;
   const voice = cached || await pickVoice();
+  const u = new SpeechSynthesisUtterance(text);
+  if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-GB';
+  u.rate = RATE;
+  u.pitch = PITCH;
+  u.volume = 1;
+  s.speak(u);
+}
+
+// Says the text (after `delay` ms, so it does not talk over the bowl): the
+// recorded clip when there is one, otherwise the phone voice (also if the clip
+// cannot play). Anything already being said is stopped first. `force` speaks
+// even when the voice is switched off (Settings preview).
+export async function speak(text, { delay = 0, force = false } = {}) {
+  if (!text || (!force && !voiceOn())) return;
+  stopAll();
+  const my = ++seq;
+  const clip = clipFor(text);
+  if (!clip && ttsSupported() && !cached) await pickVoice();
+  if (my !== seq) return;
   timer = setTimeout(() => {
-    if (!force && !voiceOn()) return;
-    const u = new SpeechSynthesisUtterance(text);
-    if (voice) { u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-GB';
-    u.rate = RATE;
-    u.pitch = PITCH;
-    u.volume = 1;
-    s.speak(u);
+    if (my !== seq || (!force && !voiceOn())) return;
+    if (!clip) { sayWithPhone(text); return; }
+    if (!audio) { audio = new Audio(); audio.preload = 'auto'; }
+    audio.src = clip;
+    audio.play().catch(() => { if (my === seq) sayWithPhone(text); });
   }, delay);
 }
 
 export function stopSpeaking() {
-  clearTimeout(timer);
-  const s = synth();
-  if (s) s.cancel();
+  seq++;
+  stopAll();
 }
 
 // Forget the picked voice so a change in Settings applies straight away.

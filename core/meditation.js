@@ -63,7 +63,7 @@ export const EXERCISES = [
         ['Legs', 'Press your knees together and tighten your thighs.'],
         ['Feet', 'Curl your toes down.'],
       ].flatMap(([part, how]) => [
-        { title: `${part}: tense`, text: `${how} Hold it.`, secs: 5, tense: true },
+        { title: `${part}: tense`, text: `${how} Hold it.`, secs: 10, tense: true }, // 10 s (was 5, Scott 05/12/2026): the recorded line finishes, then the hold
         { title: `${part}: release`, text: 'Let go all at once. Notice the difference.', secs: 20 },
       ]),
       { title: 'Whole body', text: 'Let your whole body feel loose and heavy. Breathe slowly.', secs: 20 },
