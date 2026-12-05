@@ -1,12 +1,14 @@
 # Scott Hub (formerly Scott Free): Handover for a New Chat
 
-Last updated: 25/11/2026. Current release: `sw.js` VERSION `sf-v111` (background art round 2 complete: Northern lights, Desert dunes, Cotswolds; calm Home and calm pages (Morning, Wellbeing, Plan, Settings) on the phone; Lights and Weather sheets in glass; taller, more see-through bottom bar; timers and wall alarms; timed app lock; faster loading). Check `git log` for anything newer, as more than one chat works on the app.
+Last updated: 05/12/2026. Current release: `sw.js` VERSION `sf-v168` (Exercise page in the phone bar in place of Tools; Lists and Tools cards on calm Home, six cards that fit one screen; morning exercises with Gemini animations; daily check-in reminder by push notification; spoken guidance for breathing and meditation). Check `git log` for anything newer, as more than one chat works on the app.
 
 Use this file to start a fresh chat. It replaces the need to re-read the old conversation.
 
+> **MODEL RULE (Scott, 25/11/2026): Claude Opus 5.5 must be used for everything on this project.** Every chat, build, review, test and any subagent or helper agent. If a chat is running on another model, switch to Opus 5.5 before starting work.
+
 ## 1. Starter prompt for the new chat
 
-> Continue building Scott Hub (formerly Scott Free). Read `claude/HANDOVER.md`, `claude/CALM-HOME-PLAN.md`, `claude/FUTURE-UPDATES.md`, `claude/MORNING-PLAN.md` and `claude/scott-free-build-prompt.md` in this Project. Attach `shawkins-sys/scott-free-app` with push access and clone it. Next feature: <choose from the roadmap>. Confirm the design decisions with me first before building.
+> Use Claude Opus 5.5 for this chat and for any agents. Continue building Scott Hub (formerly Scott Free). Read `claude/HANDOVER.md`, `claude/FUTURE-UPDATES.md`, `claude/EXERCISE-PLAN.md`, `claude/CALM-HOME-PLAN.md`, `claude/TOOLS-PLAN.md`, `claude/MORNING-PLAN.md` and `claude/scott-free-build-prompt.md` in this Project. Attach `shawkins-sys/scott-free-app` with push access and clone it. Next feature: <choose from the roadmap>. Confirm the design decisions with me first before building.
 
 ## 2. Project basics
 
@@ -15,17 +17,19 @@ Use this file to start a fresh chat. It replaces the need to re-read the old con
 - **Live site:** https://shawkins-sys.github.io/Scott-Free-App/ (GitHub Pages).
 - **Backend:** Supabase project `fkcnfgevtwemgokrjxrk`.
 - **Brief:** `claude/scott-free-build-prompt.md` in the claude.ai Project (v2 plus section 14 addendum, now built).
-- **Progress log:** `docs/PROGRESS.md` in the repo, mirrored to the Project doc `claude/PROGRESS.md`. The repo copy is the full record (about 88 KB); the Project copy may lag behind it.
+- **Progress log:** `docs/PROGRESS.md` in the repo is the full, current record (up to sf-v168). The Project copy `claude/PROGRESS.md` was last synced at sf-v130 (03/12/2026) and is behind; read the repo copy for anything after that.
 
 ## 3. Working rules (must follow)
 
+- **Use Claude Opus 5.5 for everything** (Scott, 25/11/2026): all chats, builds, reviews, tests and any subagents. Do not use another model.
 - Build in phases. Stop after each phase with: summary, Scott's to-dos, Android test steps. Wait for "continue".
-- Explain the approach before major steps and flag decisions. Ask where unclear.
-- Be efficient with tokens: targeted edits, no full-file rewrites unless needed. Pause in larger tasks and ask Scott to "resume".
+- Explain the approach before major steps and flag decisions. Ask where unclear (Scott likes multiple-choice questions with a recommended option).
+- Be efficient with tokens: targeted edits, no full-file rewrites unless needed. Pause in larger tasks and ask Scott to "resume" or "continue".
 - **Never use em dashes anywhere** (UI text, code comments, docs, commit messages).
 - UK English, GBP, dates DD/MM/YYYY, timezone Europe/London.
-- Bump `VERSION` in `sw.js` on every release, and add any new hub or tile files to the service worker precache list. Essential since sf-v80: app files are served cache first, so a release only reaches devices when VERSION changes (the new worker precaches everything fresh with `cache: 'reload'`).
-- Update `docs/PROGRESS.md` (repo and Project copy) after each phase.
+- Bump `VERSION` in `sw.js` on every release, and add any new hub, tile or asset files to the service worker precache list. Essential since sf-v80: app files are served cache first, so a release only reaches devices when VERSION changes (the new worker precaches everything fresh with `cache: 'reload'`). Since sf-v124 the app reloads itself once when a new release takes over (waits if a text box or sheet is open).
+- Before pushing: `git fetch --depth=50 origin main` and check for commits from other chats; if a push is refused, rebase on origin/main and take the next VERSION number.
+- Update `docs/PROGRESS.md` in the repo after each phase or release.
 - Commit messages end with:
   ```
   Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -35,121 +39,97 @@ Use this file to start a fresh chat. It replaces the need to re-read the old con
 ## 4. Security rules (must follow)
 
 - The repo is public. Never commit secrets.
-- Allowed in front-end code only: Supabase URL and anon/publishable key, Google Client ID, Spotify Client ID.
-- Everything else (calendar feed URLs, Spotify tokens and secret) lives server-side in Supabase secrets or tables.
-- **Never store bank account numbers, sort codes or card numbers anywhere.** Never ask for a raw bank statement; use the in-app "Check statement" tool and its masked layout instead.
+- Allowed in front-end code only: Supabase URL and anon/publishable key, Google Client ID, Spotify Client ID, the Web Push public key (`config.js` `vapidPublicKey`).
+- Everything else (calendar feed URLs, Spotify tokens and secret, `VAPID_PRIVATE_KEY`, the push cron secret) lives server-side in Supabase secrets, Vault or tables.
+- **Never store bank account numbers, sort codes or card numbers anywhere.**
 - Never put a client secret in the front end.
-- All tables use RLS policy `owner_mfa` (requires aal2), except `spotify_auth`. Edge Functions check the user and aal2 themselves.
+- All tables use RLS policy `owner_mfa` (requires aal2), except `spotify_auth`. Edge Functions check the user and aal2 themselves (the push `cron` action checks its own secret instead).
 
 ## 5. Standing behaviour rules
 
-- Everything, Settings included, stays locked until the day's check-in is complete. No exceptions. This applies to every tile and every future build (Scott, 21/11/2026): enforced for every tile in `core/grid.js` (`renderTile()`), so new tiles are covered automatically.
-- App lock (phone and desktop): 4-digit PIN or fingerprint, asked when the app is opened or returned to after being closed or in the background for longer than a per-device limit (Settings, App lock: 1 min, 15 min, 1 hour, 2 hours or 4 hours; default 2 hours, Scott 24/11/2026). Lock now always asks. 5 wrong tries cause a 5-minute wait. Applies on every device except the wall display.
-- Wall display (tablet/TV): no app lock. Settings needs the hub PIN (Wellbeing optionally). Plan stays open. Money was removed everywhere on 22/11/2026 (see section 13).
+- Everything, Settings included, stays locked until the day's check-in is complete. No exceptions. This applies to every tile, page and future build (Scott, 21/11/2026): enforced for every tile in `core/grid.js` (`renderTile()`).
+- App lock (phone and desktop): 4-digit PIN or fingerprint, asked when the app is opened or returned to after longer than a per-device limit (Settings, App lock: 1 min to 4 hours; default 2 hours). 5 wrong tries cause a 5-minute wait. Every device except the wall display.
+- Wall display (tablet/TV): no app lock. Settings needs the hub PIN (Wellbeing optionally). Keeps the Tools page in its bar; has no Exercise page.
 - Mood colours run soft red (1) to green (5). Emotional and work stress are reversed (1 = green). Warnings use the separate amber `--alert`.
 - Sleep: 7 to 8 hours is good; below 7 or above 8 shows red.
 
 ## 6. Tech stack
 
 - Plain HTML/CSS/JS ES modules, no build step. Hash router (`#/`, `#/hub/<id>`).
-- Tile contents adapt to tile width with container queries (`.tile-body` is container `tile`, rem units); give new tiles the same treatment.
+- Tile contents adapt to tile width with container queries (`.tile-body` is container `tile`, rem units).
 - `registry.js` registers hubs and tiles. GridStack 14.1.0 tile grid (18px rows; tile defaultSize in 72px blocks scaled x4; saved items carry `s: 4`).
-- `settings.data` (jsonb) holds preferences.
-- Service worker precaches shell plus all hub and tile files. Keeps `sf-cdn` and `sf-photos` caches across versions. Offline pill, localStorage `sf-today-checkin` fallback.
+- `settings.data` (jsonb) holds preferences (also countdowns, notes, last done items, photo focus points, `reminder`, `exercise`).
+- Service worker precaches shell plus all hub, tile and exercise animation files. Keeps `sf-cdn` and `sf-photos` caches across versions. Handles Web Push (`push`, `notificationclick`). Offline pill, localStorage `sf-today-checkin` fallback.
 - WebAuthn platform authenticator for fingerprint. PBKDF2-SHA256 (150k) salted PIN hashes.
-- Screen Wake Lock for the wall display and breathing exercise.
-- Libraries pinned on jsDelivr: Chart.js 4.6.1, PapaParse 5.7.0 (+esm), pdf.js 6.5.438 (blob module worker).
-- Integrations: Spotify Web API (PKCE, needs Premium), Google Photos Picker API (OAuth implicit redirect, `detectSessionInUrl: false` on supabase-js), ical.js 2.1.0 in the calendar function, Open-Meteo weather, gov.uk bank holidays with a 2026 to 2027 fallback list.
-- Edge Functions: `calendar-feed`, `spotify`, `photos-import`, `lights`.
-- Lights: Hue through Alexa via the Voice Monkey skill (free plan, 3 triggers: Living room on, Bedroom on, All off). Device IDs in `supabase/functions/lights/index.ts`, token in secret `VOICEMONKEY_TOKEN`. Setup in `docs/LIGHTS-SETUP.md`.
+- Screen Wake Lock for the wall display, breathing, meditation and exercises (`holdScreenOn()` in `core/breathing.js`).
+- Speech: Web Speech API, British voices (`core/voice.js`), one speaker switch per phone (`sf-voice`, default on) shared by breathing, meditation and exercises.
+- Sounds: singing bowl made in Web Audio (`playBowl()` exported from `core/meditation.js`), no audio files.
+- Libraries pinned on jsDelivr: Chart.js 4.6.1, PapaParse 5.7.0 (+esm), pdf.js 6.5.438 (blob module worker). `vendor/pico.js` (face detection, MIT) for photo framing.
+- Integrations: Spotify Web API (PKCE, needs Premium), Google Photos Picker API, ical.js 2.1.0 in the calendar function, Open-Meteo weather, gov.uk bank holidays with a fallback list, Frankfurter currency rates, football-data.org and RSS in `morning`, Web Push (VAPID, no payload encryption).
+- Edge Functions: `calendar-feed`, `spotify`, `photos-import`, `lights`, `morning`, `push`.
+- Lights: Hue through Alexa via the Voice Monkey skill (free plan, 3 triggers). Device IDs in `supabase/functions/lights/index.ts`, token in secret `VOICEMONKEY_TOKEN`. Setup in `docs/LIGHTS-SETUP.md`.
 
 ## 7. File map (repo root)
 
 **Core**
-- `core/app.js`: router, hub bar, Home, wall mode start, hub PIN gate, app lock, `afterCheckin` (phrase, breathing if a stress is 5, morning music), weekly card, offline pill.
-- `core/wellbeing.js`: METRICS (stress has `reverse: true`), `levelOf()`, check-ins, phrases, settings helpers, `listCheckins`.
-- `core/checkin.js`: check-in form (6 metrics, sleep range, "One good thing that happened yesterday (optional)").
-- `core/applock.js`: PIN and fingerprint app lock.
-- `core/device.js` (also `isPhoneDevice()`: any mobile browser is phone), `core/wall.js`, `core/hubpin.js`, `core/frame.js` (photo frame mode): wall display and hub PIN.
-- `core/money.js`, `core/payschedule.js`, `core/statement.js`, `core/statement-pdf.js`: old Money code, switched off (kept; `core/money.js` still used by the one-off renewals card).
-- `core/morning.js`: Morning page data (device copy, section switches). `core/timers.js`, `core/alarms.js` (wall), `core/frame.js` (wall photo frame).
-- `core/keydates.js`, `core/calendar.js`, `core/quiet-lines.js`.
-- `core/shopping.js`: shopping data, local copy and offline outbox.
-- `core/habits.js`: habit definitions for the check-in.
-- `core/livedot.js`: green/red status dot above the Home greeting.
-- `core/applink.js`: "Open <app>" links on tiles (Android intent, web fallback). Add new apps to `APPS`.
-- `core/background.js`: daily background scene rotation (see section 12).
-- `core/calm.js`: calm Home and calm pages (phone only): `CALM_PAGES` / `useCalmPage(id)` list the hubs drawn in the calm style (`CALM_SUB` = muted line under a title), `useCalm()`, `homeStyle()`/`setHomeStyle()` (`settings.data.homeStyle`, device copy `sf-home-style`), `calmHomeHtml()`, `revealCalm()` (Checked in mark, photo card, card row). `core/calm-cards.js`: the swipe row of glass cards. `core/calm-upnext.js`: the Up next card. Photos tile exposes `renderInline()` for the card.
-- `core/spotify.js`, `core/music.js`, `core/breathing.js`, `core/trends.js`, `core/weekly.js`.
-- `core/theme.css`: theme, `--lvl-1` to `--lvl-5`, `--alert`.
+- `core/app.js`: router, hub bar (phone: Home, Morning, Wellbeing, Exercise, Settings; wall: Home, Morning, Wellbeing, Tools, Settings), Home, Tiles style "Tools" pill, wall mode start, hub PIN gate, app lock, `afterCheckin`, weekly card, offline pill, reload on new release.
+- `core/wellbeing.js`: METRICS, `levelOf()`, check-ins (offline outbox, `saveCheckin({ day, late })` for missed days), phrases, settings helpers, `listCheckins`.
+- `core/checkin.js`: check-in form (6 metrics, sleep range, habits, "Notes on yesterday"). Exercise is pre-ticked when a full exercise session was finished the day before.
+- `core/applock.js`, `core/device.js` (`isPhoneDevice()`), `core/wall.js`, `core/hubpin.js`, `core/frame.js` (wall photo frame).
+- `core/launch.js`: home screen shortcut (`?go=checkin`), Share to Scott Hub, reminder taps (`from=reminder`).
+- `core/push.js`: check-in reminder on this phone (settings in `settings.data.reminder`; `turnOn()`, `turnOff()`, `sendTest()`).
+- `core/voice.js`: spoken guidance and the speaker button.
+- `core/breathing.js`, `core/meditation.js` (Meditation and grounding; exports `playBowl`, `getChimeSetting`).
+- `core/exercise-data.js`: morning exercise routines (plain data), levels, per move settings, `buildSession()` (10 / 15 / 20 minutes), progress in `settings.data.exercise` (device copy `sf-exercise`).
+- `core/exercise.js`: the exercise player (`runExercise(routineId, { minutes })` for full sessions, `runExercise(null, { move })` for one move).
+- `core/exercise-figures.js`: animations. `FRAMES` (Gemini clips as WebP sprite sheets in `assets/exercise/`) first, else the drawn SVG figure (`FIGURES`), else a standing placeholder. `mountFigure(el, id, { mirror })` and `frame(phase)`.
+- `core/calm.js`: calm Home and calm pages (phone only): `CALM_PAGES`, `CALM_SUB`, `useCalm()`, `homeStyle()`. `core/calm-cards.js`: the six glass cards under the photo (Weather, Music, Lists, Tools, Lights, Calendar). `core/calm-upnext.js`: Up next card.
+- `core/morning.js`, `core/timers.js`, `core/alarms.js` (wall), `core/keydates.js` (also `formatKey`), `core/calendar.js`, `core/quiet-lines.js`, `core/shopping.js`, `core/countdowns.js`, `core/notes.js`, `core/lastdone.js`, `core/habits.js`, `core/livedot.js`, `core/applink.js`, `core/background.js`, `core/photo-focus.js`, `core/face-focus.js`, `core/spotify.js`, `core/music.js`, `core/music-resume.js`, `core/trends.js`, `core/weekly.js`, `core/money.js` (renewals card only; rest archived on branch `money-archive`).
+- `core/theme.css`: theme, `--lvl-1` to `--lvl-5`, `--alert`, calm styles, exercise styles (`.ex-*`).
 
 **Hubs**
-- `hubs/morning/` (Morning page), `hubs/wellbeing/` (index, trends), `hubs/plan/` (index, shopping, timers, alarms, renewals), `hubs/settings/` (index, calm (phone list, a page per section at `#/hub/settings/<id>`), music, phrases, habits, wall, slideshow, timers, morning, background, backup). `hubs/money/` kept but not in `registry.js`.
-- Settings sections, grouped under headings (21/11/2026): Daily routine (music, phrases, habits, breathing), Customisation (home style (phone only), background, photos), Device and security (lock, wall, backup and export, Sign out). App lock hidden on the wall. Daily routine also has Timer presets and Morning page. New sections need a `group` in `SECTIONS`.
+- `hubs/morning/`, `hubs/wellbeing/` (History, trends, weekly, Box breathing, Meditation and grounding), `hubs/exercise/` (Exercise page and the move settings sheet), `hubs/plan/` (shown as "Tools"; id, route and storage keep "plan"; reached on the phone from the Home Tools card at `#/hub/plan`), `hubs/settings/` (calm list with a page per section; Daily routine also has Check-in reminder `reminder.js`).
 
 **Tiles:** `tiles/weather`, `tiles/photos`, `tiles/calendar`, `tiles/music`, `tiles/lights`.
 
-**Server:** `supabase/functions/{calendar-feed,spotify,photos-import,lights}/index.ts`.
+**Server:** `supabase/functions/{calendar-feed,spotify,photos-import,lights,morning,push}/index.ts`; SQL in `supabase/*.sql` (shopping, habits, push, push-cron).
 
-**Docs:** `README.md`, `docs/PROGRESS.md`, `docs/ANDROID-TESTING.md` (includes tablet section), `docs/CALENDAR-SETUP.md`, `docs/SPOTIFY-SETUP.md`, `docs/GOOGLE-PHOTOS-SETUP.md`, `docs/LIGHTS-SETUP.md`.
+**Assets:** `assets/bg/` (background scenes), `assets/exercise/` (exercise animation sprite sheets).
+
+**Docs:** `README.md`, `docs/PROGRESS.md`, `docs/ANDROID-TESTING.md`, `docs/CALENDAR-SETUP.md`, `docs/SPOTIFY-SETUP.md`, `docs/GOOGLE-PHOTOS-SETUP.md`, `docs/LIGHTS-SETUP.md`, `docs/MORNING-SETUP.md`.
 
 ## 8. Testing approach
 
-- Headless Chrome via Playwright (`/usr/bin/google-chrome`).
-- Use a browser context with `service_workers='block'` so route stubs work.
-- Stub Supabase and CDN libraries with `page.route`, including CORS headers.
-- Local static server on port 8766 (repo root). Restart it after pauses. Reload after a hash change.
+- Headless Chrome via Playwright (`/usr/bin/google-chrome`), context with `service_workers='block'`, Chrome launched with `--no-proxy-server`, `127.0.0.1`.
+- For one module or page, a small stub folder is quickest: copy the modules, replace `core/wellbeing.js` with a stub exporting `getSettings`, `updateSettings` and `esc` (keeps state in `window.__settings`), add a stub `core/supabase.js`, start `python3 -m http.server 8766` in that folder in the same command as the test (servers do not survive between commands), and give the page `<div id="overlay" hidden>`.
+- Timed players: `page.clock.install()` then `clock.run_for(ms)`; call players with `void` inside `page.evaluate()`.
+- Exercise animations: check a Gemini GIF by frame differences from frame 0 (a clean loop ends near 0) and a contact sheet of key frames before adding it.
 - Check light and dark mode for visual changes.
-- Note (24/11/2026): in some sessions starting the local server is blocked. For image-only changes, check the images under the light and dark veils (composited with PIL) and run `node --check` on edited files instead.
 
-## 9. Scott's outstanding setup (remind him at the end of the build)
+## 9. Scott's outstanding setup
 
-0. **Lights:** done 21/11/2026 (token set, `lights` deployed, tested). Open Hue goes to the Play Store page (Hue accepts no browser links).
-1. **Calendar:** done 21/11/2026 (secret set, `calendar-feed` deployed, Verify JWT off).
-2. **Google Photos:** done 21/11/2026 (Google Cloud project "Scott Hub" in Testing with Scott as test user, Client ID in `config.js`, `photos-import` deployed with Verify JWT off, first import of 6 photos worked).
-3. **Spotify:** done 21/11/2026 (connected, resume of last played confirmed working). Settings, Morning music has a "Plays on" switch (`settings.data.music.playOn`, default phone) because the Spotify Web API does not list Sonos; Scott uses phone and switches to the Sonos from his lock screen. Speaker mode keeps the original home/away logic. Possible later: Sonos Control API with Sonos Favourites.
-4. **Bank statement:** no longer needed (Money removed 22/11/2026).
-7. **Morning:** done 24/11/2026 (`morning` deployed, Verify JWT off, `FOOTBALL_DATA_TOKEN` set). Redeploy `morning` after any change to `supabase/functions/morning/index.ts`.
-5. **Bank holidays:** confirm the gov.uk fetch works on the phone (CORS).
-6. **Wall display:** SQL done (21/11/2026). Set the hub PIN from the phone, then test on a tablet.
+- **Done:** Lights, Calendar, Google Photos, Spotify, Morning (football token), check-in reminder (keys, `push` deployed, `push-cron.sql` run; test notification arrived 04/12/2026).
+- **Still to confirm on the phone:** bank holidays and currency rates load; Meditation sounds; the morning exercises (voice, bowl, pause on leaving the app, animations, the Exercise tick in the next check-in); the scheduled 08:00 reminder and 10:00 nudge.
+- **Wall display:** set the hub PIN from the phone, then test on a tablet.
+- Redeploy `morning` after any change to `supabase/functions/morning/index.ts`, and `push` after any change to `supabase/functions/push/index.ts`.
 
-Done 21/11/2026: shopping, habits and wall SQL run by Scott; `sf-v34` pushed live.
+## 10. Features (summary; details in the repo PROGRESS)
 
-## 10. Shopping List (built 17/11/2026)
+- **Lists** (built 17/11/2026): shown as "Lists" (code and tables keep shopping_ names); opens from the Home Lists card or the Tools page. Future: family sharing (needs a `shopping_list_members` table and an MFA decision).
+- **Habit questions** (21/11/2026): required questions about yesterday in the check-in; patterns in Wellbeing trends.
+- **Tools page** (25 to 26/11/2026, `claude/TOOLS-PLAN.md`): Coming up card and nine tool tiles in glass sheets. Since 05/12/2026 off the phone bar; opened from the Home Tools card (calm style) or the Tools pill (Tiles style).
+- **Wellbeing exercises:** Box breathing and Meditation and grounding (5-4-3-2-1, Body scan, Muscle release), singing bowl sounds, spoken guidance (sf-v138).
+- **Check-in reminder** (sf-v131 to sf-v144, phase 2 04/12/2026): Web Push at 08:00 with a 10:00 nudge if not tapped and not checked in, nothing after 12:00, phone only. `push` function action `cron` every 5 minutes via pg_cron (secret in a private table). More reminder types parked (FUTURE-UPDATES item 9).
+- **Morning exercises and the Exercise page** (sf-v145 to sf-v168; `claude/EXERCISE-PLAN.md`, FUTURE-UPDATES items 10 and 11): two alternating routines, Upper body (A) and Core and back (B); full sessions of 10, 15 or 20 minutes (Scott's settings are the 10 minute base), either routine started directly, or one move on its own; per move level (3), sets, work, rest, include, reset; Step down and Step up any time, step up nudge after 6 sessions; full sessions tick Exercise in the next check-in and set the next routine; single moves do not. Base moves all animated with Scott's Gemini clips; higher levels still drawn (knee and full press-ups, partial and full pike press-ups, dips legs straight, superman with arm pulses). Moves swapped because Gemini could not animate them: doorway stretch, thread the needle, open book, reverse snow angels, child's pose with side reach.
+- **Calm Home** (`claude/CALM-HOME-PLAN.md`): photo card, six glass cards in a 2 by 3 grid (66px), Up next. With a photo showing, Home is one screen tall and the photo shrinks (not below 170px) so the cards fit without scrolling (sf-v168).
+- **Background images** (9 scenes): add an entry to `SCENES` in `core/background.js`; prompts and steps in `claude/BACKGROUND-PROMPTS.md`. Phone images 1080 px wide, wall 2560x1592, WebP about 78.
+- **Morning page** (`claude/MORNING-PLAN.md`): Man Utd, PL and CL results, headlines, One good thing, On this day.
 
-Section inside Plan, shown as "Lists" (renamed 21/11/2026; code and tables keep shopping_ names). Lists are collapsible rows (one open at a time, all closed on arrival). Multiple lists, items with quantity and notes, ticked items in a "Done" group with "Clear ticked", staples per list, editable on the wall, works offline with an outbox (latest change wins). Single user. SQL in `supabase/shopping.sql`. Details in `docs/PROGRESS.md`.
+## 11. Next step (updated 05/12/2026)
 
-**Future: family sharing.** Scott wants to share lists with chosen family members later. Data is ready (items and staples hang off `list_id`). Needs a `shopping_list_members` table, new policies on the three shopping tables only, and a decision on whether family accounts must use MFA (the current policies require aal2).
-
-## 10b. Habit questions (built 21/11/2026)
-
-Required questions about yesterday in the check-in (alcohol, social media, caffeine after 2pm, screens in bed), managed in Settings, Habits. Patterns in Wellbeing trends after 14 check-ins with 5+ days each side. SQL in `supabase/habits.sql`.
-
-## 12. Background images (9 scenes live)
-
-Any number of scenes; add an entry to `SCENES` in `core/background.js`. Live (all with phone and wall, day and night): beach (v 2), palms ("Palm trees"), coral, rainforest, winter, mountains ("Misty mountains"), northern ("Northern lights", sf-v94), dunes ("Desert dunes", sf-v95), cotswolds ("Cotswolds", sf-v111). Round 2 (24 to 25/11/2026) used the Gemini prompts in `claude/BACKGROUND-PROMPTS.md`; reuse its shared style line and steps for any future scene. Scott makes the images in Gemini and attaches them; Claude does the rest.
-
-To add one: phone images resized to 1080 px wide (Gemini gives 1193x2576, so 1080x2332), wall images centre-cropped to 16:10 and resized to 2560x1592, WebP quality 78 (drop to about 70 if a wall image is over about 250 KB, as with the detailed Cotswolds day), save as `assets/bg/<scene>-<phone|wall>-<day|night>.webp`, fill the paths in `SCENES`, bump that scene's `v` if replacing. If the beach `v` changes, update `BG_FALLBACK` in sw.js. Bump sw.js VERSION. Keep composition: plain top, detail at edges and bottom. Status bar colours are worked out automatically per image.
-
-## 13. Morning page (built 22 to 24/11/2026)
-
-Replaced Money (Scott: Money felt like work; the app is to help him switch off). Full decisions and sources in `claude/MORNING-PLAN.md`. One briefing page: Man Utd last and next match as score boxes, matchday results and table folded; headlines with small pictures: Man Utd and FPL daily, plus one rotating topic a day (Phones and new tech, PlayStation, Fishkeeping, Cheltenham; 3 stories from the past week); One good thing; On this day; heavy news filtered. Edge Function `morning` (football-data.org token, RSS feeds, Wikipedia). Settings, Daily routine, Morning page switches topics.
-
-## 14. Other builds since 21/11/2026 (details in PROGRESS.md)
-- Timers in Plan (all devices) and alarms in Plan (wall only, kept on the tablet; may move to the account later so the phone can set them).
-- App lock is timed: asks after longer than the device's limit away (default 2 hours, Settings, App lock).
-- Faster start: app files served cache first (release only arrives when VERSION changes), tiles load in parallel, layout and check-in from the device copy first.
-- Tiles adapt to their size (container queries); foldable inner screen uses the phone layout.
-- Home key dates line is a readable pill. Open app links are small pill buttons.
-- Another chat (24/11/2026) made Plan's Key dates and Lists open on tapping the heading, with counts (sf-v88, sf-v89). Work in one chat at a time to avoid clashing pushes; if a push is refused, rebase on origin/main and take the next VERSION number.
-- Calm pages and sheets (25/11/2026, sf-v103 to sf-v110): bottom bar taller and more see-through; Lights and Weather sheets from calm Home in glass (`openOverlay(title, fn, { glass: true })`); Morning, Wellbeing, Plan and Settings in the calm style; Settings is a list with a page per section. Details in PROGRESS.md.
-
-## 11. Next step (updated 25/11/2026)
-
-Suggested order:
-0. **Calm Home: done (sf-v99 to sf-v101).** Plan in `docs/CALM-HOME-PLAN.md`. Phase 1: `core/calm.js`, Settings, Home style, photo card, check-in gate. Phase 2: `core/calm-cards.js` (Weather, Music, Lights sheet, Calendar link), `core/music-resume.js`. Phase 3: `core/calm-upnext.js` (key dates today or tomorrow). Scott to check on the phone; possible later: overdue items in Up next, Lights toggle if Lights moves to the Hue Remote API (state and per-room off become possible). Calm pages (25/11/2026, sf-v107 to sf-v110): Morning, Wellbeing, Plan, Settings in the same style; Settings is a list with a page per section (Option B); Lights and Weather sheets from calm Home are glass (`openOverlay(title, fn, { glass: true })`); bottom bar 68px and more see-through (sf-v103, sf-v104). The Calm / Tiles switch turns all of it off.
-1. **Morning Phase 3 polish** (list in `claude/MORNING-PLAN.md`): One good thing picture for Good News Network, summary cut at a sentence, team names on one line, check each rotating topic on its day and swap failing feeds, wall sizes.
-2. **Calm pages adjustments** (Scott to use Morning, Wellbeing, Plan and Settings on the phone first, then send one batch). Known leftovers: pop-up forms (add key date, edit list item) still have the old look. 
-3. **Background art:** round 2 done (9 scenes). More only if Scott asks; prompts in `claude/BACKGROUND-PROMPTS.md`.
-4. **Scott's setup**: wall display hub PIN and tablet test (photo frame mode, alarms sound after a reload), confirm bank holidays load on the phone.
-5. **Parked ideas** (FUTURE-UPDATES): Lights on the Hue Remote API (item 6, frees the Voice Monkey triggers), Tesla sync, alarms set from the phone. Older roadmap: countdown timers, push notifications, home move hub, family sharing for lists.
+1. **Scott uses the Exercise page for a few days** and sends one batch of adjustments.
+2. **Six higher-level exercise animations** (Gemini prompts in the same pattern as item 11 in FUTURE-UPDATES): knee press-ups, full press-ups, partial pike press-ups, full pike press-ups, dips legs straight, superman with arm pulses.
+3. **Exercise in Wellbeing trends** (days after a morning session vs mood and energy) once there are a couple of weeks of sessions.
+4. **Decide what to do with the Project copy of PROGRESS** (behind since sf-v130): sync it in full, or replace it with a pointer to the repo copy.
+5. **Morning Phase 3 polish** (list in `claude/MORNING-PLAN.md`).
+6. **Parked ideas** (FUTURE-UPDATES): more phone reminders (item 9), Lights on the Hue Remote API (item 6), Tesla sync (item 4), alarms set from the phone, family sharing for lists.
