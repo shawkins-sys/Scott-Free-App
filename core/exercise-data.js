@@ -83,20 +83,82 @@ export const SNOOZE_SESSIONS = 2; // "Not yet" asks again after 2 more sessions
 export const STRENGTH_KEYS = Object.values(ROUTINES).flatMap((r) => r.moves.filter((m) => m.levels).map((m) => m.key));
 
 // A move as it runs at the given level (fields merged, defaults filled).
-export function resolveMove(move, levels = {}) {
+// A move as it runs: routine defaults, then the level's fields, then Scott's
+// own settings (`moves[key]`: work, rest, sets, off). Defaults filled.
+export function resolveMove(move, levels = {}, overrides = {}) {
   const lvl = move.levels ? Math.min(MAX_LEVEL, Math.max(1, levels[move.key] || 1)) : null;
+  const own = overrides[move.key] || {};
   const m = { rest: 0, sets: 1, sides: false, ...move, ...(lvl ? move.levels[lvl - 1] : {}) };
+  for (const f of ['work', 'rest', 'sets']) if (Number.isFinite(own[f])) m[f] = own[f];
+  m.off = !!own.off;
+  m.custom = ['work', 'rest', 'sets'].some((f) => Number.isFinite(own[f]));
+  m.strength = !!move.levels;
   delete m.levels;
   m.level = lvl;
-  m.secs = m.sets * (m.work * (m.sides ? 2 : 1) + m.rest);
+  m.secs = moveSeconds(m);
   return m;
 }
+export const moveSeconds = (m) => m.sets * (m.work * (m.sides ? 2 : 1) + m.rest);
 
-export const routineSeconds = (id, levels) => ROUTINES[id].moves.reduce((n, mv) => n + resolveMove(mv, levels).secs, 0);
+// Limits for the settings steppers.
+export const LIMITS = { work: [10, 180, 5], rest: [0, 90, 5], sets: [1, 6, 1] };
+
+export const LENGTHS = [10, 15, 20];
+
+// A routine at a length (Scott, 05/12/2026). Scott's settings are the 10
+// minute base; 15 and 20 add the difference on top: an extra set for each
+// strength move in turn, then 15 s more on the stretches and mobility moves,
+// until the total is within 30 s of the target. Skipped moves are left out.
+export function buildSession(routineId, minutes, state) {
+  const moves = ROUTINES[routineId].moves.map((mv) => resolveMove(mv, state.levels, state.moves)).filter((m) => !m.off);
+  const base = moves.reduce((n, m) => n + m.secs, 0);
+  const target = base + Math.max(0, (minutes || 10) - 10) * 60;
+  let total = base;
+  const strength = moves.filter((m) => m.strength);
+  const others = moves.filter((m) => !m.strength);
+  for (let round = 0; round < 50 && target - total > 30; round++) {
+    let added = false;
+    for (const m of strength) {
+      const cost = m.work * (m.sides ? 2 : 1) + m.rest;
+      if (m.sets < LIMITS.sets[1] + 2 && total + cost <= target + 30) { m.sets += 1; total += cost; added = true; }
+    }
+    for (const m of others) {
+      const cost = 15 * (m.sides ? 2 : 1) * m.sets;
+      if (target - total > 30 && total + cost <= target + 30) { m.work += 15; total += cost; added = true; }
+    }
+    if (!added) break;
+  }
+  moves.forEach((m) => { m.secs = moveSeconds(m); });
+  return { moves, secs: moves.reduce((n, m) => n + m.secs, 0) };
+}
+
+// One move on its own, with Scott's settings (no scaling).
+export function singleMove(key, state) {
+  for (const r of Object.values(ROUTINES)) {
+    const mv = r.moves.find((m) => m.key === key);
+    if (mv) { const m = resolveMove(mv, state.levels, state.moves); m.off = false; return { moves: [m], secs: m.secs, routine: r }; }
+  }
+  return null;
+}
+
+// Change Scott's own settings for a move (null clears that field).
+export function setMoveSettings(state, key, patch) {
+  const cur = { ...((state.moves || {})[key] || {}) };
+  for (const [f, v] of Object.entries(patch)) { if (v === null || v === undefined || v === false) delete cur[f]; else cur[f] = v; }
+  const moves = { ...(state.moves || {}) };
+  if (Object.keys(cur).length) moves[key] = cur; else delete moves[key];
+  return { ...state, moves };
+}
+export const resetMove = (state, key) => setMoveSettings(state, key, { work: null, rest: null, sets: null, off: null });
+
+// Level picked any time (the step up count carries on).
+export const setLevel = (state, key, level) => ({ ...state, levels: { ...state.levels, [key]: Math.min(MAX_LEVEL, Math.max(1, level)) } });
+
+export const routineSeconds = (id, state, minutes = 10) => buildSession(id, minutes, state).secs;
 
 // ---- saved progress ----
 const LOCAL = 'sf-exercise';
-const DEFAULT = { last: null, lastDay: null, levels: {}, atLevel: 0, askAt: STEP_UP_AFTER, total: 0 };
+const DEFAULT = { last: null, lastDay: null, levels: {}, moves: {}, atLevel: 0, askAt: STEP_UP_AFTER, total: 0 };
 
 function readLocal() { try { return JSON.parse(localStorage.getItem(LOCAL) || 'null'); } catch { return null; } }
 function writeLocal(s) { try { localStorage.setItem(LOCAL, JSON.stringify(s)); } catch { /* ignore */ } }

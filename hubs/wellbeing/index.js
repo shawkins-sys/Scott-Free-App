@@ -165,7 +165,7 @@ async function renderExerciseCard(body) {
   const st = await getExerciseState();
   const id = nextRoutineId(st);
   const r = ROUTINES[id];
-  const mins = Math.round(routineSeconds(id, st.levels) / 60);
+  const mins = Math.round(routineSeconds(id, st) / 60);
   const last = st.lastDay ? `Last done ${formatKey(st.lastDay)}.` : 'Not done yet.';
   body.innerHTML = `
     <p class="ex-card-line"><strong>Next: ${r.title}</strong><br>

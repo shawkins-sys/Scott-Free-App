@@ -9,7 +9,7 @@ import { getChimeSetting, playBowl } from './meditation.js';
 import { speak, stopSpeaking, voiceOn, speakerButton } from './voice.js';
 import { mountFigure } from './exercise-figures.js';
 import {
-  ROUTINES, resolveMove, getExerciseState, saveExerciseState, recordSession,
+  ROUTINES, buildSession, singleMove, getExerciseState, saveExerciseState, recordSession,
   stepUpDue, stepUp, notYet,
 } from './exercise-data.js';
 
@@ -34,9 +34,17 @@ function buildParts(moves) {
   return parts;
 }
 
-export async function runExercise(routineId) {
-  const routine = ROUTINES[routineId];
+// runExercise(routineId, { minutes }) runs a full session (counts, ticks the
+// check-in, sets the next routine). runExercise(null, { move: key }) runs one
+// move on its own with Scott's settings (does not count).
+export async function runExercise(routineId, { minutes = 10, move = null } = {}) {
+  const pre = await getExerciseState();
+  const single = move ? singleMove(move, pre) : null;
+  if (move && !single) return;
+  const routine = single ? single.routine : ROUTINES[routineId];
   if (!routine) return;
+  const session = single || buildSession(routineId, minutes, pre);
+  if (!session.moves.length) return;
   // Sound must be unlocked during the tap that started the session.
   let ctx = null;
   try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); } catch { ctx = null; }
@@ -45,8 +53,8 @@ export async function runExercise(routineId) {
   try { vibrate = (await getBreathingSettings()).vibrate; } catch { /* default on */ }
   if (!(await getChimeSetting()) && ctx) { ctx.close().catch(() => {}); ctx = null; }
   const buzz = (p) => { if (vibrate && 'vibrate' in navigator) navigator.vibrate(p); };
-  const state = await getExerciseState();
-  const moves = routine.moves.map((mv) => resolveMove(mv, state.levels));
+  const state = pre;
+  const moves = session.moves;
   const parts = buildParts(moves);
   const total = parts.reduce((n, p) => n + p.secs, 0);
   const releaseScreen = await holdScreenOn();
@@ -55,7 +63,7 @@ export async function runExercise(routineId) {
     const el = document.createElement('div');
     el.className = 'breathe meditate exercise';
     el.setAttribute('role', 'dialog');
-    el.setAttribute('aria-label', `Morning exercises, ${routine.short}`);
+    el.setAttribute('aria-label', single ? moves[0].name : `Morning exercises, ${routine.short}`);
     el.innerHTML = `
       <div class="breathe-inner meditate-inner ex-inner">
         <p class="breathe-round ex-round" aria-live="polite"></p>
@@ -77,6 +85,7 @@ export async function runExercise(routineId) {
     const roundEl = $('.ex-round'), stageEl = $('.ex-stage'), barEl = $('.ex-bar span');
     const kindEl = $('.ex-kind'), timeEl = $('.ex-time'), titleEl = $('.ex-title'), textEl = $('.ex-text');
     const pauseBtn = $('[data-pause]'), actions = $('.meditate-actions'), endEl = $('.ex-end');
+    if (single) $('[data-next]').hidden = true; // one move: Pause and End only
 
     let index = -1, done = false, raf = 0, partStart = 0, pausedAt = 0;
     let figure = null, figureFor = '';
@@ -168,8 +177,14 @@ export async function runExercise(routineId) {
       barEl.style.width = '100%';
       actions.hidden = true;
       titleEl.textContent = 'Well done';
-      textEl.textContent = "Session done. Exercise will be ticked in tomorrow's check-in.";
-      if (voiceOn()) speak('Well done. Session complete.', { delay: 1600 });
+      textEl.textContent = single ? `${moves[0].name} done.` : "Session done. Exercise will be ticked in tomorrow's check-in.";
+      if (voiceOn()) speak(single ? 'Well done.' : 'Well done. Session complete.', { delay: 1600 });
+      if (single) {
+        endEl.hidden = false;
+        endEl.innerHTML = '<button class="pill-btn meditate-next" type="button" data-close>Done</button>';
+        endEl.querySelector('[data-close]').addEventListener('click', () => close(0, { keepVoice: true }));
+        return;
+      }
 
       let s = recordSession(state, routineId);
       await saveExerciseState(s);
