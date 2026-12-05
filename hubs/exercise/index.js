@@ -1,9 +1,12 @@
-// Exercise page (Scott, 05/12/2026; plan in claude/EXERCISE-PLAN.md).
-// Replaces Tools in the phone bottom bar. Three parts:
+// Mind and Body page (was Exercise; renamed and Meditation and grounding moved
+// here from Wellbeing, Scott 05/12/2026; id and route stay 'exercise').
+// Plan in claude/EXERCISE-PLAN.md. Replaces Tools in the phone bottom bar. Parts:
 //   1. Next session: the suggested routine at 10, 15 or 20 minutes.
 //   2. Routines: Upper body and Core and back, each startable directly.
 //   3. Moves: tap any move for its settings sheet (level, sets, work, rest,
 //      include, reset) and to start that move on its own.
+//   4. Meditation and grounding: One-minute reset, Box breathing and the
+//      meditations, shortest first, each with Start.
 // Full sessions count (check-in tick, step up count, next routine); single moves do not.
 import { openOverlay } from '../../core/overlay.js';
 import { runExercise } from '../../core/exercise.js';
@@ -14,6 +17,21 @@ import {
   stepDownAll, canStepUp, canStepDown, STRENGTH_KEYS,
 } from '../../core/exercise-data.js';
 import { formatKey } from '../../core/keydates.js';
+import { runBreathing } from '../../core/breathing.js';
+import { EXERCISES, runMeditation } from '../../core/meditation.js';
+
+// Meditation and grounding list, shortest first (Scott, 05/12/2026).
+const CALM_ORDER = ['reset', 'breathing', 'senses', 'bodyscan', 'muscle', 'sleep'];
+const BREATHING = { id: 'breathing', title: 'Box breathing', blurb: 'Breathe in 4, hold 4, out 4, hold 4. Four rounds.', length: 'About 1 min' };
+const calmItems = () => CALM_ORDER.map((id) => (id === 'breathing' ? BREATHING : EXERCISES.find((x) => x.id === id))).filter(Boolean)
+  .concat(EXERCISES.filter((x) => !CALM_ORDER.includes(x.id)));
+const calmHtml = () => `
+    <div class="card collapsible collapsed">
+      <div class="card-row"><h2 class="card-title" role="button" aria-expanded="false">Meditation and grounding</h2></div>
+      <ul class="meditate-list">${calmItems().map((x) => `
+        <li class="meditate-row"><div><strong>${x.title}</strong><p class="muted small">${x.blurb} ${x.length}.</p></div>
+          <button type="button" class="pill-btn" data-calm="${x.id}">Start</button></li>`).join('')}</ul>
+    </div>`;
 
 const mins = (secs) => `${Math.round(secs / 30) / 2} min`.replace('.5 min', '½ min');
 const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -84,7 +102,11 @@ async function renderPage(container) {
         <button type="button" class="pill-btn" data-start="${r.id}"${startable(r.id) ? '' : ' disabled'}>Start ${r.title}</button>
         ${startable(r.id) ? '' : '<p class="muted small">Every move is skipped. Include at least one to start.</p>'}
       </div>`).join('')}
-    <p class="muted small ex-foot">Sessions done: ${state.total || 0}. ${last} Full sessions tick Exercise in the next day's check-in; single moves do not.</p>`;
+    <p class="muted small ex-foot">Sessions done: ${state.total || 0}. ${last} Full sessions tick Exercise in the next day's check-in; single moves do not.</p>
+    ${calmHtml()}`;
+  container.querySelectorAll('[data-calm]').forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.calm === 'breathing') runBreathing(); else runMeditation(b.dataset.calm);
+  }));
 
   const refresh = () => renderPage(container);
   container.querySelectorAll('.collapsible').forEach((card) => card.addEventListener('click', (e) => {
@@ -203,7 +225,7 @@ function openMove(key, onDone) {
 
 export default {
   id: 'exercise',
-  title: 'Exercise',
+  title: 'Mind and Body',
   async render(container) {
     container.innerHTML = '<p class="muted small">Loading...</p>';
     await renderPage(container);

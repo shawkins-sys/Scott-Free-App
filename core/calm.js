@@ -29,7 +29,7 @@ export async function setHomeStyle(style) {
 // restyled; the Home style switch (Calm / Tiles) covers them all.
 export const CALM_PAGES = new Set(['morning', 'wellbeing', 'exercise', 'plan', 'settings']);
 // Muted line under each calm page title; pages not listed show today's date.
-export const CALM_SUB = { wellbeing: 'How the days have felt', exercise: 'Strength and stretch, your way', settings: 'Make it yours' };
+export const CALM_SUB = { wellbeing: 'How the days have felt', exercise: 'Move, breathe and settle', settings: 'Make it yours' };
 export const useCalmPage = (id) => useCalm() && CALM_PAGES.has(id);
 export const useCalm = () => !isWall() && isPhoneDevice() && homeStyle() === 'calm';
 
