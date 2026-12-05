@@ -288,7 +288,7 @@ async function renderBreathingSettings(body) {
   body.innerHTML = `
     <p class="muted small">Box breathing runs after the check-in when emotional or work stress is 5, and any time from the Wellbeing hub. These settings also apply to Meditation and grounding.</p>
     <label class="check"><input type="checkbox" name="vibrate"${s.vibrate ? ' checked' : ''}> Gentle vibration at each step</label>
-    <label class="check"><input type="checkbox" name="chime"${s.chime ? ' checked' : ''}> Gentle bowl sounds in meditation (each step and the end)</label>
+    <label class="check"><input type="checkbox" name="chime"${s.chime ? ' checked' : ''}> Gentle bowl sounds in meditation and Box breathing (each step and the end)</label>
     <p class="form-msg" aria-live="polite"></p>`;
   body.querySelectorAll('[name=vibrate], [name=chime]').forEach((box) => box.addEventListener('change', async (e) => {
     const msg = body.querySelector('.form-msg');
@@ -304,8 +304,8 @@ async function renderBreathingSettings(body) {
   const block = document.createElement('div');
   block.className = 'voice-settings';
   block.innerHTML = `
-    <label class="check"><input type="checkbox" name="voice"${v.voiceOn() ? ' checked' : ''}> Spoken guidance (also the speaker button on each exercise)</label>
-    <p class="small">Voice: recorded (ElevenLabs) for meditation and breathing. Exercise lines use the phone voice for now.</p>
+    <label class="check"><input type="checkbox" name="voice"${v.voiceOn() ? ' checked' : ''}> Spoken guidance in meditation and exercises (also the speaker button on each)</label>
+    <p class="small">Voice: recorded (ElevenLabs) for meditation. Exercise lines use the phone voice for now.</p>
     <button class="pill-btn" type="button" data-preview>Preview voice</button>
     <p class="muted small">Voice by ElevenLabs (elevenlabs.io)</p>`;
   body.appendChild(block);
