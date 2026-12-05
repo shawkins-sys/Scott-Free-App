@@ -292,6 +292,8 @@ const FRAMES = {
   chestlift: { src: 'chestlift.webp', cols: 8, rows: 5, count: 38, w: 640, h: 360 },
   // 05/12/2026: Gemini GIF from Scott, forearm plank breathing, frames 0 to 20 forward then back, 40 frames at 480 x 270.
   plank: { src: 'plank.webp', cols: 8, rows: 5, count: 40, w: 640, h: 360 },
+  // 05/12/2026: Gemini GIF from Scott, cobra rise and hold, frames 0 to 19 forward then back, 38 frames at 480 x 270.
+  cobra: { src: 'cobra.webp', cols: 8, rows: 5, count: 38, w: 640, h: 360 },
 };
 
 export const hasFigure = (id) => !!FIGURES[id] || !!FRAMES[id];
