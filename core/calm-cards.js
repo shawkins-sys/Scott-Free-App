@@ -20,7 +20,7 @@ const ICON = {
 const card = (id, icon, big, small, extra = '') => `
   <${extra ? 'a' : 'button type="button"'} class="calm-card" data-card="${id}" ${extra}>
     <span class="calm-card-icon">${icon}</span>
-    <span class="calm-card-text"><span class="calm-card-big">${big}</span><span class="calm-card-small">${small}</span></span>
+    <span class="calm-card-text"><span class="calm-card-big">${big}</span>${small === null ? '' : `<span class="calm-card-small">${small}</span>`}</span>
   </${extra ? 'a' : 'button'}>`;
 
 const hour12 = (t) => { // "2026-11-24T15:00" -> "3pm"
@@ -65,11 +65,11 @@ export function renderCardRow(slot) {
   slot.innerHTML = `
     <div class="calm-cards" role="list" aria-label="Quick cards">
       ${card('weather', '', '', 'Loading')}
-      ${card('music', ICON.music, 'Music', 'Open Spotify', appLinkAttrs('spotify'))}
-      ${card('lists', ICON.list, 'Lists', 'Shopping and more')}
-      ${card('tools', ICON.tools, 'Tools', 'Timers, dates, notes', 'href="#/hub/plan"')}
+      ${card('music', ICON.music, 'Music', null, appLinkAttrs('spotify'))}
+      ${card('lists', ICON.list, 'Lists', null)}
+      ${card('tools', ICON.tools, 'Tools', null, 'href="#/hub/plan"')}
       ${card('lights', ICON.bulb, 'Lights', 'Tap for rooms')}
-      ${card('calendar', ICON.cal, 'Calendar', 'Open app', appLinkAttrs('calendar'))}
+      ${card('calendar', ICON.cal, 'Calendar', null, appLinkAttrs('calendar'))}
     </div>`;
   slot.hidden = false;
   weatherCard(slot);
