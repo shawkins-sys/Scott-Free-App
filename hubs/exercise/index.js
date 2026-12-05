@@ -11,6 +11,7 @@ import { mountFigure } from '../../core/exercise-figures.js';
 import {
   ROUTINES, MAX_LEVEL, LIMITS, LENGTHS, getExerciseState, saveExerciseState, nextRoutineId,
   buildSession, resolveMove, setMoveSettings, resetMove, setLevel, stepUpDue, stepUp, notYet,
+  stepDownAll, canStepUp, canStepDown,
 } from '../../core/exercise-data.js';
 import { formatKey } from '../../core/keydates.js';
 
@@ -27,7 +28,8 @@ function doseText(m) {
 function chipsHtml(id, state, chosen) {
   return `<div class="ex-chips" role="radiogroup" aria-label="Session length">${LENGTHS.map((n) => {
     const secs = buildSession(id, n, state).secs;
-    return `<button type="button" class="ex-chip${n === chosen ? ' on' : ''}" role="radio" aria-checked="${n === chosen}" data-len="${n}" data-routine="${id}">${n} min<span>${mins(secs)}</span></button>`;
+    // One rounded time per button (Scott, 05/12/2026): the real length, to the minute.
+    return `<button type="button" class="ex-chip${n === chosen ? ' on' : ''}" role="radio" aria-checked="${n === chosen}" data-len="${n}" data-routine="${id}">${Math.max(1, Math.round(secs / 60))} min</button>`;
   }).join('')}</div>`;
 }
 
@@ -56,8 +58,14 @@ async function renderPage(container) {
       <h2 class="card-title">${nr.title}</h2>
       ${chipsHtml(next, state, len)}
       <button type="button" class="pill-btn meditate-next" data-start="${next}"${startable(next) ? '' : ' disabled'}>Start</button>
-      ${due ? `<div class="ex-stepup"><p><strong>Ready to step up?</strong><br><span class="muted small">${state.atLevel} sessions at this level. Stepping up makes the strength moves one level harder. You can also change any move's level below.</span></p>
-        <div class="meditate-actions"><button type="button" class="pill-btn" data-up>Step up</button><button type="button" class="pill-btn" data-later>Not yet</button></div></div>` : ''}
+      <div class="ex-stepup">
+        ${due ? `<p><strong>Ready to step up?</strong><br><span class="muted small">${state.atLevel} sessions at this level. Stepping up makes the strength moves one level harder.</span></p>` : '<p class="muted small">Difficulty: every strength move, one level at a time. Change single moves below.</p>'}
+        <div class="meditate-actions">
+          <button type="button" class="pill-btn" data-down${canStepDown(state) ? '' : ' disabled'}>Step down</button>
+          <button type="button" class="pill-btn" data-up${canStepUp(state) ? '' : ' disabled'}>Step up</button>
+          ${due ? '<button type="button" class="pill-btn" data-later>Not yet</button>' : ''}
+        </div>
+      </div>
     </div>
     ${Object.values(ROUTINES).map((r) => `
       <div class="card collapsible collapsed ex-routine">
@@ -88,11 +96,10 @@ async function renderPage(container) {
     refresh();
   }));
   container.querySelectorAll('[data-move]').forEach((b) => b.addEventListener('click', () => openMove(b.dataset.move, refresh)));
-  const up = container.querySelector('[data-up]');
-  if (up) {
-    up.addEventListener('click', async () => { await saveExerciseState(stepUp(await getExerciseState())); refresh(); });
-    container.querySelector('[data-later]').addEventListener('click', async () => { await saveExerciseState(notYet(await getExerciseState())); refresh(); });
-  }
+  const act = (sel, fn) => { const b = container.querySelector(sel); if (b) b.addEventListener('click', async () => { await saveExerciseState(fn(await getExerciseState())); refresh(); }); };
+  act('[data-up]', stepUp);
+  act('[data-down]', stepDownAll);
+  act('[data-later]', notYet);
 }
 
 // ---- Move settings sheet ----

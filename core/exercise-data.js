@@ -194,6 +194,13 @@ export function stepUp(state) {
   STRENGTH_KEYS.forEach((k) => { levels[k] = Math.min(MAX_LEVEL, (levels[k] || 1) + 1); });
   return { ...state, levels, atLevel: 0, askAt: STEP_UP_AFTER };
 }
+// "Step down" (Exercise page, Scott 05/12/2026): every strength move above level 1 goes down one.
+export function stepDownAll(state) {
+  const levels = { ...state.levels };
+  STRENGTH_KEYS.forEach((k) => { levels[k] = Math.max(1, (levels[k] || 1) - 1); });
+  return { ...state, levels, atLevel: 0, askAt: STEP_UP_AFTER };
+}
+export const canStepDown = (state) => STRENGTH_KEYS.some((k) => (state.levels[k] || 1) > 1);
 export const notYet = (state) => ({ ...state, askAt: (state.atLevel || 0) + SNOOZE_SESSIONS });
 
 // One move down (Settings). The count restarts so a step up is offered later.
