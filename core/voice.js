@@ -141,6 +141,11 @@ function audioCtx() {
 // Call at the very start of a tap that opens a player (before any await), so
 // the voice's audio context is made and started inside the tap. A context made
 // later, outside a tap, can stay silent on Android (sf-v172, 05/12/2026).
+// The one audio context for the whole app (Scott, 05/12/2026): voice clips and
+// the bowls share it. Two contexts at once left the voice silent on Scott's
+// phone in 5-4-3-2-1. Never closed; made and started inside a tap.
+export function sharedAudioContext() { return audioCtx(); }
+
 export function unlockVoice() {
   const c = audioCtx();
   if (!c) return;

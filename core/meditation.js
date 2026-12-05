@@ -8,7 +8,7 @@
 // bowl at each step change in the timed exercises and a double bowl at the end.
 // The screen is kept on, and timed exercises pause when the app is hidden.
 import { getBreathingSettings, holdScreenOn } from './breathing.js';
-import { speak, stopSpeaking, voiceOn, speakerButton, unlockVoice, pauseSpeaking, resumeSpeaking, voiceLog } from './voice.js';
+import { speak, stopSpeaking, voiceOn, speakerButton, unlockVoice, sharedAudioContext, pauseSpeaking, resumeSpeaking, voiceLog } from './voice.js';
 
 export const EXERCISES = [
   {
@@ -112,12 +112,12 @@ export async function runMeditation(id) {
   // Sound must be unlocked during the tap that started the exercise, so the
   // audio context is made before anything else waits.
   let ctx = null;
-  try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); } catch { ctx = null; }
+  try { ctx = sharedAudioContext(); } catch { ctx = null; } // shared with the voice
 
   let vibrate = true;
   try { vibrate = (await getBreathingSettings()).vibrate; } catch { /* default on */ }
   const chime = await getChimeSetting();
-  if (!chime && ctx) { ctx.close().catch(() => {}); ctx = null; }
+  if (!chime && ctx) { ctx = null; }
   const buzz = (p) => { if (vibrate && 'vibrate' in navigator) navigator.vibrate(p); };
   const releaseScreen = await holdScreenOn();
   const timed = ex.mode === 'timed';
@@ -178,7 +178,6 @@ export async function runMeditation(id) {
         releaseScreen();
         setTimeout(() => {
           el.remove();
-          if (ctx) setTimeout(() => ctx.close().catch(() => {}), 3000);
           resolve();
         }, 250);
       }, delay);

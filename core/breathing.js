@@ -6,6 +6,7 @@
 // Resolves when finished or skipped.
 import { getSettings, updateSettings } from './wellbeing.js';
 import { playBowl } from './meditation.js';
+import { sharedAudioContext } from './voice.js';
 
 const STEPS = ['Breathe in', 'Hold', 'Breathe out', 'Hold'];
 const STEP_MS = 4000;
@@ -56,11 +57,11 @@ export async function holdScreenOn() {
 export async function runBreathing() {
   // Sound must be unlocked during the starting tap, so the audio context is made first.
   let ctx = null;
-  try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); } catch { ctx = null; }
+  try { ctx = sharedAudioContext(); } catch { ctx = null; } // shared with the voice
   let vibrate = true;
   let chime = true;
   try { ({ vibrate, chime } = await getBreathingSettings()); } catch { /* defaults on */ }
-  if (chime === false && ctx) { ctx.close().catch(() => {}); ctx = null; }
+  if (chime === false && ctx) { ctx = null; }
   const canVibrate = vibrate && 'vibrate' in navigator;
   const releaseScreen = await holdScreenOn();
 
@@ -103,7 +104,6 @@ export async function runBreathing() {
       el.classList.add('closing');
       releaseScreen();
       setTimeout(() => { el.remove(); resolve(); }, 250);
-      if (ctx) setTimeout(() => ctx.close().catch(() => {}), 6000); // let the last bowl ring out
     };
     el.querySelector('.breathe-skip').addEventListener('click', finish);
 

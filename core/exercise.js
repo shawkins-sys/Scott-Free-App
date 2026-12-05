@@ -6,7 +6,7 @@
 // Finishing a session ticks Exercise in the next day's check-in.
 import { getBreathingSettings, holdScreenOn } from './breathing.js';
 import { getChimeSetting, playBowl } from './meditation.js';
-import { speak, stopSpeaking, voiceOn, speakerButton, unlockVoice, pauseSpeaking, resumeSpeaking } from './voice.js';
+import { speak, stopSpeaking, voiceOn, speakerButton, unlockVoice, sharedAudioContext, pauseSpeaking, resumeSpeaking } from './voice.js';
 import { mountFigure } from './exercise-figures.js';
 import {
   ROUTINES, buildSession, singleMove, getExerciseState, saveExerciseState, recordSession,
@@ -48,11 +48,11 @@ export async function runExercise(routineId, { minutes = 10, move = null } = {})
   if (!session.moves.length) return;
   // Sound must be unlocked during the tap that started the session.
   let ctx = null;
-  try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); } catch { ctx = null; }
+  try { ctx = sharedAudioContext(); } catch { ctx = null; } // shared with the voice
 
   let vibrate = true;
   try { vibrate = (await getBreathingSettings()).vibrate; } catch { /* default on */ }
-  if (!(await getChimeSetting()) && ctx) { ctx.close().catch(() => {}); ctx = null; }
+  if (!(await getChimeSetting()) && ctx) { ctx = null; }
   const buzz = (p) => { if (vibrate && 'vibrate' in navigator) navigator.vibrate(p); };
   const state = pre;
   const moves = session.moves;
@@ -125,7 +125,6 @@ export async function runExercise(routineId, { minutes = 10, move = null } = {})
         releaseScreen();
         setTimeout(() => {
           el.remove();
-          if (ctx) setTimeout(() => ctx.close().catch(() => {}), 3000);
           resolve();
         }, 250);
       }, delay);
