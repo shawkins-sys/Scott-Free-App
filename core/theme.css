@@ -657,6 +657,11 @@ button { font: inherit; color: inherit; }
 .ex-step .icon-btn:disabled, .ex-stepup .pill-btn:disabled { opacity: 0.35; }
 .ex-include { display: flex; align-items: center; gap: 10px; margin: 12px 0; }
 .ex-include input { width: 20px; height: 20px; accent-color: var(--accent); }
+.exercise .meditate-actions .pill-btn { flex: 1 1 0; max-width: 9.5rem; }
+.ex-level-row { align-items: center; flex-wrap: nowrap; margin-bottom: 8px; }
+.ex-level-row .pill-btn { white-space: nowrap; }
+.ex-level-now { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ex-step strong { min-width: 3.5em; display: inline-block; }
 .trend-wrap { height: 200px; margin-bottom: 8px; }
 .pattern-list { margin: 0; padding-left: 18px; }
 .pattern-list li { margin-bottom: 6px; }
