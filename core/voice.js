@@ -114,6 +114,10 @@ async function pickVoice() {
 }
 
 let timer = 0;
+// Temporary sound check (Scott, 05/12/2026): what happened to the last lines,
+// shown on the 5-4-3-2-1 screen until its silent voice is fixed.
+export const voiceLog = [];
+const note = (m) => { voiceLog.push(m); if (voiceLog.length > 6) voiceLog.shift(); };
 let seq = 0;       // bumped by every speak() and stopSpeaking(), so a late clip never plays
 let pending = null; // { text, force } while waiting for the delay, null once it starts
 let pausedLine = null; // set by pauseSpeaking(): what to do on resumeSpeaking()
@@ -165,19 +169,22 @@ function loadClip(url) {
 
 async function playClip(url, my) {
   const c = audioCtx();
+  note(`ctx ${c ? c.state : 'none'}`);
   const buf = await loadClip(url);
-  if (my !== seq) return;
+  note(`loaded ${buf.duration.toFixed(1)}s, ctx ${c.state}`);
+  if (my !== seq) { note('cancelled'); return; }
   if (c.state !== 'running') {
     await Promise.race([c.resume(), new Promise((r) => setTimeout(r, 600))]);
-    if (c.state !== 'running') throw new Error('Audio blocked');
+    if (c.state !== 'running') throw new Error(`Audio blocked (${c.state})`);
   }
-  if (my !== seq) return;
+  if (my !== seq) { note('cancelled'); return; }
   const src = c.createBufferSource();
   src.buffer = buf;
   src.connect(c.destination);
   src.onended = () => { if (source === src) source = null; };
   src.start();
   source = src;
+  note(`playing ${url.split('/').pop()} (${c.state}, ${c.sampleRate} Hz, out ${c.destination.maxChannelCount}ch)`);
 }
 
 function stopAll() {
@@ -204,7 +211,7 @@ async function sayWithPhone(text) {
 // cannot play). Anything already being said is stopped first. `force` speaks
 // even when the voice is switched off (Settings preview).
 export async function speak(text, { delay = 0, force = false } = {}) {
-  if (!text || (!force && !voiceOn())) return;
+  if (!text || (!force && !voiceOn())) { note(text ? 'voice off' : 'no text'); return; }
   stopAll();
   const my = ++seq;
   const clip = clipFor(text);
@@ -216,8 +223,8 @@ export async function speak(text, { delay = 0, force = false } = {}) {
     if (my !== seq) return;
     pending = null;
     if (!force && !voiceOn()) return;
-    if (!clip) { sayWithPhone(text); return; }
-    playClip(clip, my).catch(() => { if (my === seq) sayWithPhone(text); });
+    if (!clip) { note('no clip, phone voice'); sayWithPhone(text); return; }
+    playClip(clip, my).catch((e) => { note(`failed: ${e && e.message}`); if (my === seq) sayWithPhone(text); });
   }, delay);
 }
 

@@ -8,7 +8,7 @@
 // bowl at each step change in the timed exercises and a double bowl at the end.
 // The screen is kept on, and timed exercises pause when the app is hidden.
 import { getBreathingSettings, holdScreenOn } from './breathing.js';
-import { speak, stopSpeaking, voiceOn, speakerButton, unlockVoice, pauseSpeaking, resumeSpeaking } from './voice.js';
+import { speak, stopSpeaking, voiceOn, speakerButton, unlockVoice, pauseSpeaking, resumeSpeaking, voiceLog } from './voice.js';
 
 export const EXERCISES = [
   {
@@ -271,6 +271,16 @@ export async function runMeditation(id) {
     if (nextBtn) nextBtn.addEventListener('click', () => {
       if (index >= ex.steps.length - 1) finish(); else show(index + 1);
     });
+
+    // Temporary sound check on the 5-4-3-2-1 screen (Scott, 05/12/2026).
+    if (!timed) {
+      const dbg = document.createElement('p');
+      dbg.className = 'muted small';
+      dbg.style.cssText = 'font-size:0.75rem;opacity:0.8;margin-top:12px;white-space:pre-line';
+      el.querySelector('.meditate-inner').appendChild(dbg);
+      const tick = () => { if (done) return; dbg.textContent = `Sound check: ${voiceLog.join(' | ') || 'nothing yet'}`; setTimeout(tick, 400); };
+      tick();
+    }
 
     // Tap-through: a Begin screen first, so the first line also starts from a tap.
     const ready = () => {
