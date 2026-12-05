@@ -73,7 +73,9 @@ export const ROUTINES = {
       ] },
       { key: 'cobra', name: 'Cobra stretch', cue: 'Lie face down, hands under your shoulders. Gently press your chest up, hips stay down.', anim: 'cobra', work: 45, tempo: 8 },
       { key: 'crossbody', name: 'Cross-body shoulder stretch', cue: 'Bring one arm across your chest and hold it gently with the other.', anim: 'crossbody', work: 30, sides: true, tempo: 8 },
-      { key: 'childreach', name: "Child's pose with side reach", cue: 'Sit back on your heels. Walk both hands to one side, then the other.', anim: 'childreach', work: 45, tempo: 8 },
+      // Replaced child's pose with side reach (Scott, 05/12/2026): it could not be animated.
+      // Own key so its settings stay separate from Upper body's child's pose.
+      { key: 'childposeb', name: "Child's pose", cue: 'Knees wide, sit back on your heels, arms long. Breathe slowly.', anim: 'childpose', work: 45, tempo: 8 },
     ],
   },
 };

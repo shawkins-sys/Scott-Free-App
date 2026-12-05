@@ -461,3 +461,4 @@ Brief: `claude/scott-free-build-prompt.md` (v2, with section 14 addendum) in the
 - (05/12/2026, Scott) Forearm plank animation from Scott's Gemini GIF (`assets/exercise/plank.webp`, 40 frames at 480 x 270, forward then back); used by all three plank levels. sw.js VERSION sf-v163.
 - (05/12/2026, Scott) Cobra stretch animation from Scott's Gemini GIF (`assets/exercise/cobra.webp`, 38 frames at 480 x 270, forward then back). sw.js VERSION sf-v164.
 - (05/12/2026, Scott) Cross-body shoulder stretch animation from Scott's Gemini GIF (`assets/exercise/crossbody.webp`, front view, 30 frames, mirrored for the second side). sw.js VERSION sf-v165.
+- (05/12/2026, Scott) Core and back move 9 changed: child's pose with side reach could not be animated, so it is now plain child's pose (45 s, key `childposeb`, separate settings from Upper body's), reusing the child's pose animation. Both base routines are now fully animated. sw.js VERSION sf-v166.
