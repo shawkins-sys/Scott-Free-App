@@ -91,6 +91,22 @@ const CLIP_LINES = [
   ['ex-plank-60-seconds', "Plank, 60 seconds. Forearms down, body straight, tummy tight. Breathe steadily."],
   ['ex-cobra-stretch', "Cobra stretch. Lie face down, hands under your shoulders. Gently press your chest up, hips stay down."],
   ['ex-cross-body-shoulder-stretch', "Cross-body shoulder stretch. Bring one arm across your chest and hold it gently with the other. First side."],
+  // Exercise (Part 2), batch 8
+  ['ex-next-shoulder-rolls-and-arm-circles', "Rest. Next, Shoulder rolls and arm circles."],
+  ['ex-next-cat-cow', "Rest. Next, Cat-cow."],
+  ['ex-next-incline-press-ups', "Rest. Next, Incline press-ups."],
+  ['ex-next-knee-press-ups', "Rest. Next, Knee press-ups."],
+  ['ex-next-press-ups', "Rest. Next, Press-ups."],
+  ['ex-next-pike-hold', "Rest. Next, Pike hold."],
+  ['ex-next-partial-pike-press-ups', "Rest. Next, Partial pike press-ups."],
+  ['ex-next-pike-press-ups', "Rest. Next, Pike press-ups."],
+  ['ex-next-plank-shoulder-taps', "Rest. Next, Plank shoulder taps."],
+  ['ex-next-tricep-dips-knees-bent', "Rest. Next, Tricep dips, knees bent."],
+  ['ex-next-tricep-dips-legs-straight', "Rest. Next, Tricep dips, legs straight."],
+  ['ex-next-slow-tricep-dips', "Rest. Next, Slow tricep dips."],
+  ['ex-next-behind-back-chest-opener', "Rest. Next, Behind-back chest opener."],
+  ['ex-next-all-fours-reach-to-the-ceiling', "Rest. Next, All-fours reach to the ceiling."],
+  ['ex-next-childs-pose', "Rest. Next, Child's pose."],
 ];
 // Words only: lower case, digits 1 to 5 as words, no punctuation. So the
 // app's "5 things you can see." and "Hands. tense." match the script.
