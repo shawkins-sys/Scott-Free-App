@@ -68,6 +68,39 @@ export const EXERCISES = [
       { title: 'Whole body', text: 'Let your whole body feel loose and heavy. Breathe slowly.', secs: 20 },
     ],
   },
+  {
+    id: 'reset',
+    title: 'One-minute reset',
+    blurb: 'A quick reset for a stressful moment. Works anywhere, even at work.',
+    length: '1 min',
+    mode: 'timed',
+    textOnly: true,
+    steps: [
+      { title: 'Stop', text: 'Stop for a moment. Put down what you are holding.', secs: 10 },
+      { title: 'Breathe', text: 'Breathe in for four, and out for six. Again, slowly.', secs: 20 },
+      { title: 'Ground', text: 'Feel your feet on the floor. You are here, and you are steady.', secs: 15 },
+      { title: 'Next step', text: 'Pick one small next step. That is all you need to do.', secs: 15 },
+    ],
+  },
+  {
+    id: 'sleep',
+    title: 'Sleep wind-down',
+    blurb: 'Slow and quiet for bedtime. Ends with one soft bowl, no words.',
+    length: 'About 4 min',
+    mode: 'timed',
+    textOnly: true,
+    sleep: true, // quiet ending: one very soft bowl, no voice or vibration (Scott, 05/12/2026)
+    steps: [
+      { title: 'Settle', text: 'Settle in. Lie down if you can, and let your body feel heavy.', secs: 20 },
+      { title: 'Breath', text: 'Breathe in slowly through your nose, and let a long breath out. Let each out-breath be a little longer.', secs: 30 },
+      { title: 'Today', text: 'Think of one thing from today that went well. Let it stay with you for a moment.', secs: 35 },
+      { title: 'Let go', text: 'Now let the rest of the day go. Nothing more needs doing tonight.', secs: 35 },
+      { title: 'Face', text: 'Soften your face. Let your jaw loosen and your eyes rest.', secs: 30 },
+      { title: 'Shoulders and arms', text: 'Let your shoulders sink. Let your arms grow heavy and still.', secs: 30 },
+      { title: 'Legs', text: 'Let your legs and feet sink down. Your whole body is supported.', secs: 30 },
+      { title: 'Drift', text: 'Keep breathing slowly. If thoughts come, let them pass. It is fine to drift off.', secs: 30 },
+    ],
+  },
 ];
 
 // Settings: the chime lives with the breathing settings (settings.data.breathing.chime).
@@ -163,7 +196,8 @@ export async function runMeditation(id) {
     let pausedAt = 0;    // 0 when running
 
     // What the voice says for a step: its title, then the instruction.
-    const spoken = (step) => `${step.count ? `${step.count} ${step.title.toLowerCase()}` : step.title.replace(":", ".")}. ${step.text}`;
+    // textOnly: the recording is the step text alone (Sleep wind-down, One-minute reset).
+    const spoken = (step) => ex.textOnly ? step.text : `${step.count ? `${step.count} ${step.title.toLowerCase()}` : step.title.replace(":", ".")}. ${step.text}`;
     const say = (i, delay) => speak(spoken(ex.steps[i]), { delay });
 
     const close = (delay = 0, { keepVoice = false } = {}) => {
@@ -190,6 +224,14 @@ export async function runMeditation(id) {
       titleEl.textContent = 'Well done';
       textEl.textContent = 'Take a moment before you carry on.';
       el.querySelector('.meditate-actions').hidden = true;
+      if (ex.sleep) {
+        // Sleep wind-down: one very soft bowl, no words or vibration, so it does not wake you.
+        titleEl.textContent = 'Sleep well';
+        textEl.textContent = '';
+        if (ctx) { ctx.resume().catch(() => {}); playBowl(ctx, { pitch: 174.6, level: 0.35, length: 8 }); }
+        close(4000, { keepVoice: true });
+        return;
+      }
       buzz([60, 80, 60]);
       // End: the bowl struck twice, deeper and longer, so it reads as finished.
       if (ctx) {

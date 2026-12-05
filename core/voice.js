@@ -134,6 +134,21 @@ const CLIP_LINES = [
   ['ex-rest', "Rest."],
   ['ex-rest-more', "Rest. Next set coming up."],
   ['ex-end-session', "Well done. Session complete."],
+  // Sleep wind-down, One-minute reset and exercise timing cues (batch 11)
+  ['sleep-01', "Settle in. Lie down if you can, and let your body feel heavy."],
+  ['sleep-02', "Breathe in slowly through your nose, and let a long breath out. Let each out-breath be a little longer."],
+  ['sleep-03', "Think of one thing from today that went well. Let it stay with you for a moment."],
+  ['sleep-04', "Now let the rest of the day go. Nothing more needs doing tonight."],
+  ['sleep-05', "Soften your face. Let your jaw loosen and your eyes rest."],
+  ['sleep-06', "Let your shoulders sink. Let your arms grow heavy and still."],
+  ['sleep-07', "Let your legs and feet sink down. Your whole body is supported."],
+  ['sleep-08', "Keep breathing slowly. If thoughts come, let them pass. It is fine to drift off."],
+  ['reset-01', "Stop for a moment. Put down what you are holding."],
+  ['reset-02', "Breathe in for four, and out for six. Again, slowly."],
+  ['reset-03', "Feel your feet on the floor. You are here, and you are steady."],
+  ['reset-04', "Pick one small next step. That is all you need to do."],
+  ['cue-ten-left', "Ten seconds left."],
+  ['cue-countdown', "Three, two, one."],
 ];
 // Words only: lower case, digits 1 to 5 as words, no punctuation. So the
 // app's "5 things you can see." and "Hands. tense." match the script.

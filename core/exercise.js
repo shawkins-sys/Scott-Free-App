@@ -209,6 +209,8 @@ export async function runExercise(routineId, { minutes = 10, move = null } = {})
 
     const elapsedBefore = (i) => parts.slice(0, i).reduce((n, p) => n + p.secs, 0);
 
+    let cue = -1;    // last part that had its "Ten seconds left"
+    let cueEnd = -1; // last part that had its countdown
     const frame = (now) => {
       if (done || pausedAt) return;
       const p = parts[index];
@@ -223,6 +225,13 @@ export async function runExercise(routineId, { minutes = 10, move = null } = {})
         return;
       }
       const m = moves[p.mi];
+      // Timing cues on moves of 30 s or more (Scott, 05/12/2026): "Ten seconds
+      // left." then "Three, two, one." (words 1 s apart, timed to the last 3 s).
+      if (p.kind === 'work' && p.secs >= 30 && voiceOn()) {
+        const left = ms - t;
+        if (cue !== index * 2 + 1 && left <= 10000 && left > 8000) { cue = index * 2 + 1; speak('Ten seconds left.'); }
+        if (cueEnd !== index && left <= 3150 && left > 1500) { cueEnd = index; speak('Three, two, one.'); }
+      }
       if (p.kind === 'work' && figure) figure.frame((workTime + t / 1000) / m.tempo);
       timeEl.textContent = clock(Math.ceil((ms - t) / 1000));
       barEl.style.width = `${(100 * (elapsedBefore(index) + t / 1000)) / total}%`;
