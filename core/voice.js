@@ -114,8 +114,8 @@ async function pickVoice() {
 }
 
 let timer = 0;
-// Temporary sound check (Scott, 05/12/2026): what happened to the last lines,
-// shown on the 5-4-3-2-1 screen until its silent voice is fixed.
+// Sound check log (05/12/2026): what happened to the last few lines. Not shown
+// anywhere; handy to show on screen when a sound problem needs checking.
 export const voiceLog = [];
 const note = (m) => { voiceLog.push(m); if (voiceLog.length > 6) voiceLog.shift(); };
 let seq = 0;       // bumped by every speak() and stopSpeaking(), so a late clip never plays
