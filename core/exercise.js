@@ -6,7 +6,7 @@
 // Finishing a session ticks Exercise in the next day's check-in.
 import { getBreathingSettings, holdScreenOn } from './breathing.js';
 import { getChimeSetting, playBowl } from './meditation.js';
-import { speak, stopSpeaking, voiceOn, speakerButton } from './voice.js';
+import { speak, stopSpeaking, voiceOn, speakerButton, unlockVoice } from './voice.js';
 import { mountFigure } from './exercise-figures.js';
 import {
   ROUTINES, buildSession, singleMove, getExerciseState, saveExerciseState, recordSession,
@@ -38,6 +38,7 @@ function buildParts(moves) {
 // check-in, sets the next routine). runExercise(null, { move: key }) runs one
 // move on its own with Scott's settings (does not count).
 export async function runExercise(routineId, { minutes = 10, move = null } = {}) {
+  unlockVoice(); // inside the starting tap, so recorded clips can play
   const pre = await getExerciseState();
   const single = move ? singleMove(move, pre) : null;
   if (move && !single) return;

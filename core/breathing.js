@@ -3,7 +3,7 @@
 // each step change (setting in Settings, on by default). Resolves when
 // finished or skipped.
 import { getSettings, updateSettings } from './wellbeing.js';
-import { speak, stopSpeaking, voiceOn, speakerButton } from './voice.js';
+import { speak, stopSpeaking, voiceOn, speakerButton, unlockVoice } from './voice.js';
 
 const STEPS = ['Breathe in', 'Hold', 'Breathe out', 'Hold'];
 const STEP_MS = 4000;
@@ -50,6 +50,7 @@ export async function holdScreenOn() {
 }
 
 export async function runBreathing() {
+  unlockVoice(); // inside the starting tap, so recorded clips can play
   let vibrate = true;
   try { vibrate = (await getBreathingSettings()).vibrate; } catch { /* default on */ }
   const canVibrate = vibrate && 'vibrate' in navigator;

@@ -8,7 +8,7 @@
 // bowl at each step change in the timed exercises and a double bowl at the end.
 // The screen is kept on, and timed exercises pause when the app is hidden.
 import { getBreathingSettings, holdScreenOn } from './breathing.js';
-import { speak, stopSpeaking, voiceOn, speakerButton } from './voice.js';
+import { speak, stopSpeaking, voiceOn, speakerButton, unlockVoice } from './voice.js';
 
 export const EXERCISES = [
   {
@@ -106,6 +106,7 @@ const RING_R = 96;
 const RING_C = 2 * Math.PI * RING_R;
 
 export async function runMeditation(id) {
+  unlockVoice(); // inside the starting tap, so recorded clips can play
   const ex = EXERCISES.find((e) => e.id === id);
   if (!ex) return;
   // Sound must be unlocked during the tap that started the exercise, so the

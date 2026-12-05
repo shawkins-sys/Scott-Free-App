@@ -132,6 +132,20 @@ function audioCtx() {
   return actx;
 }
 
+// Call at the very start of a tap that opens a player (before any await), so
+// the voice's audio context is made and started inside the tap. A context made
+// later, outside a tap, can stay silent on Android (sf-v172, 05/12/2026).
+export function unlockVoice() {
+  const c = audioCtx();
+  if (!c) return;
+  try {
+    const src = c.createBufferSource();
+    src.buffer = c.createBuffer(1, 1, 22050); // one silent sample
+    src.connect(c.destination);
+    src.start();
+  } catch { /* ignore */ }
+}
+
 function loadClip(url) {
   if (!buffers.has(url)) {
     const p = (async () => {
