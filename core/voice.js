@@ -15,7 +15,7 @@ const PITCH = 0.95; // a touch lower, softer
 
 const synth = () => ('speechSynthesis' in window ? window.speechSynthesis : null);
 const ttsSupported = () => !!synth() && 'SpeechSynthesisUtterance' in window;
-export const voiceSupported = () => ttsSupported() || 'Audio' in window;
+export const voiceSupported = () => ttsSupported() || 'AudioContext' in window || 'webkitAudioContext' in window;
 
 // Recorded clips: file name and the words spoken (as in claude/VOICE-CLIPS.md).
 const CLIP_DIR = './assets/voice/';
@@ -115,11 +115,57 @@ async function pickVoice() {
 
 let timer = 0;
 let seq = 0;       // bumped by every speak() and stopSpeaking(), so a late clip never plays
-let audio = null;  // one reused audio element for the recorded clips
+// Clips play through Web Audio (fetched, decoded, kept in memory), not an
+// audio element: on Android an audio element fed from the service worker
+// cache can stay silent (sf-v171 fix, 05/12/2026).
+let actx = null;
+let source = null;
+const buffers = new Map();
+
+function audioCtx() {
+  if (!actx) {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return null;
+    actx = new C();
+  }
+  if (actx.state === 'suspended') actx.resume().catch(() => {});
+  return actx;
+}
+
+function loadClip(url) {
+  if (!buffers.has(url)) {
+    const p = (async () => {
+      const c = audioCtx();
+      if (!c) throw new Error('No Web Audio');
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('Clip not found');
+      return c.decodeAudioData(await res.arrayBuffer());
+    })();
+    p.catch(() => buffers.delete(url)); // try again next time
+    buffers.set(url, p);
+  }
+  return buffers.get(url);
+}
+
+async function playClip(url, my) {
+  const c = audioCtx();
+  const buf = await loadClip(url);
+  if (my !== seq) return;
+  if (c.state !== 'running') {
+    await Promise.race([c.resume(), new Promise((r) => setTimeout(r, 600))]);
+    if (c.state !== 'running') throw new Error('Audio blocked');
+  }
+  if (my !== seq) return;
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  src.connect(c.destination);
+  src.start();
+  source = src;
+}
 
 function stopAll() {
   clearTimeout(timer);
-  if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); }
+  if (source) { try { source.stop(); } catch { /* already stopped */ } source = null; }
   const s = synth();
   if (s) s.cancel();
 }
@@ -145,14 +191,13 @@ export async function speak(text, { delay = 0, force = false } = {}) {
   stopAll();
   const my = ++seq;
   const clip = clipFor(text);
-  if (!clip && ttsSupported() && !cached) await pickVoice();
+  if (clip) { audioCtx(); loadClip(clip).catch(() => {}); } // start now, inside the tap where possible
+  else if (ttsSupported() && !cached) await pickVoice();
   if (my !== seq) return;
   timer = setTimeout(() => {
     if (my !== seq || (!force && !voiceOn())) return;
     if (!clip) { sayWithPhone(text); return; }
-    if (!audio) { audio = new Audio(); audio.preload = 'auto'; }
-    audio.src = clip;
-    audio.play().catch(() => { if (my === seq) sayWithPhone(text); });
+    playClip(clip, my).catch(() => { if (my === seq) sayWithPhone(text); });
   }, delay);
 }
 
