@@ -5,7 +5,7 @@
 // shows the next time the app is opened. Pinned CDN libraries: cache first. Supabase and other
 // APIs are never cached here.
 
-const VERSION = 'sf-v183';
+const VERSION = 'sf-v184';
 const SHELL_CACHE = `${VERSION}-shell`;
 // Pinned library versions never change, so this cache survives app updates.
 const CDN_CACHE = 'sf-cdn';
@@ -91,6 +91,20 @@ const SHELL = [
   './assets/voice/breathe-in.mp3',
   './assets/voice/breathe-out.mp3',
   './assets/voice/end-breathing.mp3',
+  './assets/voice/ex-next-neck-and-shoulder-rolls.mp3',
+  './assets/voice/ex-next-kneeling-superman.mp3',
+  './assets/voice/ex-next-y-t-w-raises.mp3',
+  './assets/voice/ex-next-y-t-w-raises-with-a-hold.mp3',
+  './assets/voice/ex-next-y-t-w-raises-long-hold.mp3',
+  './assets/voice/ex-next-superman-hold.mp3',
+  './assets/voice/ex-next-superman-with-arm-pulses.mp3',
+  './assets/voice/ex-next-long-superman-hold.mp3',
+  './assets/voice/ex-next-prone-chest-lift.mp3',
+  './assets/voice/ex-next-plank.mp3',
+  './assets/voice/ex-next-plank-50-seconds.mp3',
+  './assets/voice/ex-next-plank-60-seconds.mp3',
+  './assets/voice/ex-next-cobra-stretch.mp3',
+  './assets/voice/ex-next-cross-body-shoulder-stretch.mp3',
   './assets/voice/ex-next-shoulder-rolls-and-arm-circles.mp3',
   './assets/voice/ex-next-cat-cow.mp3',
   './assets/voice/ex-next-incline-press-ups.mp3',

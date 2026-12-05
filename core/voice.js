@@ -107,6 +107,21 @@ const CLIP_LINES = [
   ['ex-next-behind-back-chest-opener', "Rest. Next, Behind-back chest opener."],
   ['ex-next-all-fours-reach-to-the-ceiling', "Rest. Next, All-fours reach to the ceiling."],
   ['ex-next-childs-pose', "Rest. Next, Child's pose."],
+  // Exercise (Part 2), batch 9
+  ['ex-next-neck-and-shoulder-rolls', "Rest. Next, Neck and shoulder rolls."],
+  ['ex-next-kneeling-superman', "Rest. Next, Kneeling superman."],
+  ['ex-next-y-t-w-raises', "Rest. Next, Y-T-W raises."],
+  ['ex-next-y-t-w-raises-with-a-hold', "Rest. Next, Y-T-W raises with a hold."],
+  ['ex-next-y-t-w-raises-long-hold', "Rest. Next, Y-T-W raises, long hold."],
+  ['ex-next-superman-hold', "Rest. Next, Superman hold."],
+  ['ex-next-superman-with-arm-pulses', "Rest. Next, Superman with arm pulses."],
+  ['ex-next-long-superman-hold', "Rest. Next, Long superman hold."],
+  ['ex-next-prone-chest-lift', "Rest. Next, Prone chest lift."],
+  ['ex-next-plank', "Rest. Next, Plank."],
+  ['ex-next-plank-50-seconds', "Rest. Next, Plank, 50 seconds."],
+  ['ex-next-plank-60-seconds', "Rest. Next, Plank, 60 seconds."],
+  ['ex-next-cobra-stretch', "Rest. Next, Cobra stretch."],
+  ['ex-next-cross-body-shoulder-stretch', "Rest. Next, Cross-body shoulder stretch."],
 ];
 // Words only: lower case, digits 1 to 5 as words, no punctuation. So the
 // app's "5 things you can see." and "Hands. tense." match the script.

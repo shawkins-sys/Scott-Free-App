@@ -13,6 +13,7 @@ Not used by the app and not in the service worker precache. Kept so clips can be
 | `batch-06.mp3` | ex-tricep-dips-legs-straight to ex-y-t-w-raises-long-hold |
 | `batch-07.mp3` | ex-superman-hold to ex-cross-body-shoulder-stretch |
 | `batch-08.mp3` | ex-next-shoulder-rolls-and-arm-circles to ex-next-childs-pose |
+| `batch-09.mp3` | ex-next-neck-and-shoulder-rolls to ex-next-cross-body-shoulder-stretch |
 | `batch-04.mp3` | end-meditation, breathe-in, breathe-hold, breathe-out, end-breathing, preview |
 
 Voice by ElevenLabs (elevenlabs.io). Free-plan audio: non-commercial use with attribution.
