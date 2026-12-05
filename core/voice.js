@@ -81,6 +81,16 @@ const CLIP_LINES = [
   ['ex-y-t-w-raises', "Y-T-W raises. Lie face down. Lift your arms into a Y, then a T, then a W. Squeeze your shoulder blades."],
   ['ex-y-t-w-raises-with-a-hold', "Y-T-W raises with a hold. Face down. Y, T, then W, holding each at the top for two seconds."],
   ['ex-y-t-w-raises-long-hold', "Y-T-W raises, long hold. Face down. Y, T, then W, holding each at the top for three seconds."],
+  // Exercise (Part 2), batch 7
+  ['ex-superman-hold', "Superman hold. Lie face down. Lift your arms, chest and legs a little, and hold."],
+  ['ex-superman-with-arm-pulses', "Superman with arm pulses. Hold the superman and pulse your arms in small lifts."],
+  ['ex-long-superman-hold', "Long superman hold. Lift your arms, chest and legs, and hold for the full 40 seconds."],
+  ['ex-prone-chest-lift', "Prone chest lift. Lie face down, forearms on the mat in front of you. Lift your chest a little and squeeze your shoulder blades back, then lower slowly."],
+  ['ex-plank', "Plank. Forearms down, body straight, tummy tight. Breathe steadily."],
+  ['ex-plank-50-seconds', "Plank, 50 seconds. Forearms down, body straight, tummy tight. Breathe steadily."],
+  ['ex-plank-60-seconds', "Plank, 60 seconds. Forearms down, body straight, tummy tight. Breathe steadily."],
+  ['ex-cobra-stretch', "Cobra stretch. Lie face down, hands under your shoulders. Gently press your chest up, hips stay down."],
+  ['ex-cross-body-shoulder-stretch', "Cross-body shoulder stretch. Bring one arm across your chest and hold it gently with the other. First side."],
 ];
 // Words only: lower case, digits 1 to 5 as words, no punctuation. So the
 // app's "5 things you can see." and "Hands. tense." match the script.
