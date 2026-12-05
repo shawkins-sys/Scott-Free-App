@@ -17,7 +17,7 @@ Use this file to start a fresh chat. It replaces the need to re-read the old con
 - **Live site:** https://shawkins-sys.github.io/Scott-Free-App/ (GitHub Pages).
 - **Backend:** Supabase project `fkcnfgevtwemgokrjxrk`.
 - **Brief:** `claude/scott-free-build-prompt.md` in the claude.ai Project (v2 plus section 14 addendum, now built).
-- **Progress log:** `docs/PROGRESS.md` in the repo is the full, current record (up to sf-v168). The Project copy `claude/PROGRESS.md` was last synced at sf-v130 (03/12/2026) and is behind; read the repo copy for anything after that.
+- **Progress log:** `docs/PROGRESS.md` in the repo is the only full record; add entries there. The Project doc `claude/PROGRESS.md` is now just a pointer with a short summary of releases (Scott, 05/12/2026); add a one-line summary there only for notable releases.
 
 ## 3. Working rules (must follow)
 
@@ -130,6 +130,5 @@ Use this file to start a fresh chat. It replaces the need to re-read the old con
 1. **Scott uses the Exercise page for a few days** and sends one batch of adjustments.
 2. **Six higher-level exercise animations** (Gemini prompts in the same pattern as item 11 in FUTURE-UPDATES): knee press-ups, full press-ups, partial pike press-ups, full pike press-ups, dips legs straight, superman with arm pulses.
 3. **Exercise in Wellbeing trends** (days after a morning session vs mood and energy) once there are a couple of weeks of sessions.
-4. **Decide what to do with the Project copy of PROGRESS** (behind since sf-v130): sync it in full, or replace it with a pointer to the repo copy.
-5. **Morning Phase 3 polish** (list in `claude/MORNING-PLAN.md`).
-6. **Parked ideas** (FUTURE-UPDATES): more phone reminders (item 9), Lights on the Hue Remote API (item 6), Tesla sync (item 4), alarms set from the phone, family sharing for lists.
+4. **Morning Phase 3 polish** (list in `claude/MORNING-PLAN.md`).
+5. **Parked ideas** (FUTURE-UPDATES): more phone reminders (item 9), Lights on the Hue Remote API (item 6), Tesla sync (item 4), alarms set from the phone, family sharing for lists.
