@@ -147,6 +147,7 @@ export async function requireAuth(root) {
 const KEEP_ON_SIGN_OUT = new Set([
   'sf-wall', 'sf-device-id', 'sf-home-style', 'sf-voice', 'sf-voice-name', 'sf-units',
   'sf-timer-presets', 'sf-fx-pair', 'sf-calc-last', 'sf-slideshow', 'sf-frame', 'sf-hubpin-fails',
+  'sf-alarms', 'sf-timers', // kept on this device only, not stored online
 ]);
 const OUTBOXES = ['sf-checkin-outbox', 'sf-shop-outbox'];
 
