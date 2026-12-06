@@ -142,9 +142,41 @@ export async function requireAuth(root) {
   }
 }
 
+// Device settings kept after sign-out (no personal data in them). Every other
+// sf-* key is removed, along with the saved photos (audit S3, 06/12/2026).
+const KEEP_ON_SIGN_OUT = new Set([
+  'sf-wall', 'sf-device-id', 'sf-home-style', 'sf-voice', 'sf-voice-name', 'sf-units',
+  'sf-timer-presets', 'sf-fx-pair', 'sf-calc-last', 'sf-slideshow', 'sf-frame', 'sf-hubpin-fails',
+]);
+const OUTBOXES = ['sf-checkin-outbox', 'sf-shop-outbox'];
+
+const waiting = () => OUTBOXES.some((k) => {
+  try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v.length > 0 : !!v && Object.keys(v).length > 0; }
+  catch { return false; }
+});
+
+async function sendWaiting() {
+  const within = (p) => Promise.race([p, new Promise((r) => setTimeout(r, 5000))]);
+  try { const { flushCheckins } = await import('./wellbeing.js'); await within(flushCheckins()); } catch { /* ignore */ }
+  try { const { flush } = await import('./shopping.js'); await within(flush()); } catch { /* ignore */ }
+}
+
+function clearDevice() {
+  try {
+    Object.keys(localStorage).filter((k) => k.startsWith('sf-') && !KEEP_ON_SIGN_OUT.has(k))
+      .forEach((k) => localStorage.removeItem(k));
+  } catch { /* ignore */ }
+  try { sessionStorage.clear(); } catch { /* ignore */ }
+}
+
 export async function signOut() {
+  // Changes made offline are sent first, so signing out does not lose them.
+  await sendWaiting();
+  if (waiting() && !confirm('Some changes have not synced yet (no connection). Sign out anyway and lose them?')) return;
   // No reminders to a signed-out phone (removes this phone's push subscription).
   try { const { forgetPush } = await import('./push.js'); await forgetPush(); } catch { /* ignore */ }
-  if (supabase) await supabase.auth.signOut();
+  try { if (supabase) await supabase.auth.signOut(); } catch { /* still clear this device */ }
+  clearDevice();
+  try { if ('caches' in window) await caches.delete('sf-photos'); } catch { /* ignore */ }
   location.reload();
 }

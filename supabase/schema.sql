@@ -242,5 +242,7 @@ values ('photos', 'photos', false)
 on conflict (id) do update set public = false;
 
 drop policy if exists photos_read_mfa on storage.objects;
+-- Each user reads only their own folder: <user id>/<file> (see photos-owner.sql).
 create policy photos_read_mfa on storage.objects for select to authenticated
-  using (bucket_id = 'photos' and public.is_mfa());
+  using (bucket_id = 'photos' and public.is_mfa()
+         and (storage.foldername(name))[1] = auth.uid()::text);

@@ -5,7 +5,7 @@ import { supabase } from '../../core/supabase.js';
 import { getSettings, updateSettings, esc } from '../../core/wellbeing.js';
 import { formatDate } from '../../core/date.js';
 import { googleConfigured, startGoogleSignIn, googleToken, clearGoogleToken, takeGoogleError } from '../../core/google.js';
-import { resetPhotos } from '../../tiles/photos/index.js';
+import { resetPhotos, bucketFiles } from '../../tiles/photos/index.js';
 import { renderMusicSettings } from './music.js';
 import { renderPhraseSettings } from './phrases.js';
 import { renderHabitSettings } from './habits.js';
@@ -76,9 +76,7 @@ async function picker(path, token, options = {}) {
 }
 
 async function bucketNames() {
-  const { data, error } = await supabase.storage.from('photos').list('', { limit: 500 });
-  if (error) throw error;
-  return (data || []).filter((f) => f.id).map((f) => f.name);
+  return (await bucketFiles()).map((f) => f.name);
 }
 
 // Photos section: choose slideshow photos from Google Photos.

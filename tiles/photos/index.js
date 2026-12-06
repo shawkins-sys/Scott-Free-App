@@ -4,7 +4,7 @@
 // swipe to skip, tap for full screen, pause button.
 // Each photo is saved to Cache Storage the first time it is shown, so it
 // is only downloaded once. Shown after the morning check-in.
-import { supabase } from '../../core/supabase.js';
+import { supabase, currentUserId } from '../../core/supabase.js';
 import { getTodayCheckin, checkinDoneToday, getSettings } from '../../core/wellbeing.js';
 import { openOverlay } from '../../core/overlay.js';
 import { isWall } from '../../core/device.js';
@@ -78,17 +78,43 @@ function shuffle(arr) {
   return arr;
 }
 
+// Photos live in a folder per user: <user id>/<file name> (audit S1, 06/12/2026).
+// Names elsewhere in the app (focus points, cache keys) stay as the file name;
+// `path` is what storage calls use. The first time the folder is empty, older
+// photos at the bucket root are moved in by the photos-import function. If that
+// function is not updated yet, the root is read as before.
+let migrateTried = false; // once per app load
+export async function bucketFiles() {
+  const uid = await currentUserId();
+  if (!uid) throw new Error('Not signed in');
+  const list = async (prefix) => {
+    const { data, error } = await supabase.storage.from(BUCKET).list(prefix, { limit: 500 });
+    if (error) throw error;
+    return (data || []).filter((f) => f.id).map((f) => ({ ...f, path: prefix ? `${prefix}/${f.name}` : f.name }));
+  };
+  let files = await list(uid);
+  if (!files.length) {
+    let migrated = false;
+    if (!migrateTried) try {
+      migrateTried = true;
+      const { data, error } = await supabase.functions.invoke('photos-import', { body: { action: 'migrate' } });
+      migrated = !error && data && typeof data.moved === 'number';
+    } catch { /* older function */ }
+    files = migrated ? await list(uid) : [];
+    if (!files.length) files = await list('').catch(() => []);
+  }
+  return files;
+}
+
 // Refreshes the file list once per app load. Removes cached copies of photos
 // that have been deleted or replaced. Offline, falls back to the cached photos.
 async function loadList() {
   const cache = await openCache();
   let files;
   try {
-    const { data, error } = await supabase.storage.from(BUCKET).list('', { limit: 500 });
-    if (error) throw error;
-    files = (data || [])
-      .filter((f) => f.id && IMAGE_EXT.test(f.name))
-      .map((f) => ({ name: f.name, key: keyFor(f.name, (f.metadata && f.metadata.eTag) || f.updated_at || '') }));
+    files = (await bucketFiles())
+      .filter((f) => IMAGE_EXT.test(f.name))
+      .map((f) => ({ name: f.name, path: f.path, key: keyFor(f.name, (f.metadata && f.metadata.eTag) || f.updated_at || '') }));
     if (cache) {
       const keep = new Set(files.map((f) => f.key));
       for (const req of await cache.keys()) if (!keep.has(req.url)) cache.delete(req);
@@ -96,7 +122,7 @@ async function loadList() {
   } catch (err) {
     const reqs = cache ? await cache.keys() : [];
     if (!reqs.length) throw err;
-    files = reqs.map((r) => ({ name: nameFromKey(r.url), key: r.url }));
+    files = reqs.map((r) => ({ name: nameFromKey(r.url), path: nameFromKey(r.url), key: r.url }));
   }
   return shuffle(files);
 }
@@ -108,7 +134,7 @@ function photoUrl(photo) {
     const cache = await openCache();
     let res = cache && (await cache.match(photo.key));
     if (!res) {
-      const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(photo.name, SIGNED_URL_SECONDS);
+      const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(photo.path || photo.name, SIGNED_URL_SECONDS);
       if (error) throw error;
       res = await fetch(data.signedUrl);
       if (!res.ok) throw new Error(`Photo download failed (${res.status})`);
@@ -131,7 +157,7 @@ export async function photoObjectUrl(photo) {
   const cache = await openCache();
   let res = cache && (await cache.match(photo.key));
   if (!res) {
-    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(photo.name, SIGNED_URL_SECONDS);
+    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(photo.path || photo.name, SIGNED_URL_SECONDS);
     if (error) throw error;
     res = await fetch(data.signedUrl);
     if (!res.ok) throw new Error(`Photo download failed (${res.status})`);
