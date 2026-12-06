@@ -72,7 +72,7 @@ function newsHtml(topic) {
   // headline, source and age. The whole row opens the article.
   return `<ul class="mo-news">${topic.stories.map((s) => `
     <li><a class="mo-story" href="${esc(s.url)}" target="_blank" rel="noopener">
-      ${s.image ? `<img class="mo-thumb" src="${esc(s.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
+      ${s.image ? `<img class="mo-thumb" src="${esc(s.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}
       <span class="mo-story-text"><span class="mo-story-title">${esc(s.title)}</span>
         <span class="muted small">${esc(s.source)}${s.at ? ` &middot; ${ago(s.at)}` : ''}</span></span>
     </a></li>`).join('')}</ul>`;
@@ -89,7 +89,7 @@ function pageHtml(saved, show) {
   }
   if (show.good && d.good) {
     parts.push(`<section class="mo-sec"><h2 class="mo-head">One good thing</h2>
-      ${d.good.image ? `<a href="${esc(d.good.url)}" target="_blank" rel="noopener"><img class="mo-good-img" src="${esc(d.good.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()"></a>` : ''}
+      ${d.good.image ? `<a href="${esc(d.good.url)}" target="_blank" rel="noopener"><img class="mo-good-img" src="${esc(d.good.image)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>` : ''}
       <p class="mo-good">${link(d.good.url, esc(d.good.title))}</p>
       ${d.good.summary ? `<p class="muted small">${esc(d.good.summary)}</p>` : ''}
       <p class="muted small">${esc(d.good.source)}</p></section>`);
@@ -140,6 +140,11 @@ export default {
         }
       }
     };
+    // News pictures that fail to load are removed. A listener, not onerror="",
+    // because the security policy blocks inline handlers (audit S2).
+    container.addEventListener('error', (e) => {
+      if (e.target instanceof HTMLImageElement && e.target.matches('.mo-thumb, .mo-good-img')) e.target.remove();
+    }, true);
     // Refresh on demand (the page otherwise refreshes when over 20 minutes old).
     container.addEventListener('click', (e) => {
       const btn = e.target.closest('.mo-refresh');

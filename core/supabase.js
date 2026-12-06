@@ -1,6 +1,6 @@
 // Shared Supabase client. Sessions persist on the device and refresh
 // automatically, so a trusted device stays signed in.
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
+import { createClient } from '../vendor/supabase-js-2.119.0.js'; // local copy, no CDN (audit S2)
 import { CONFIG } from '../config.js';
 
 export const supabase = CONFIG.supabaseUrl && CONFIG.supabaseAnonKey

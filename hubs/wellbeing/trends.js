@@ -5,7 +5,7 @@ import { getHabits } from '../../core/habits.js';
 import { series, patterns, habitPatterns, MIN_ENTRIES } from '../../core/trends.js';
 import { todayKey } from '../../core/date.js';
 
-const CHART_JS = 'https://cdn.jsdelivr.net/npm/chart.js@4.6.1/auto/+esm';
+const CHART_JS = '../../vendor/chart-4.6.1.js'; // local copy, no CDN (audit S2)
 const CHOICES = [...METRICS.map((m) => ({ key: m.key, label: m.label })), { key: 'hours', label: 'Hours slept' }];
 const view = { key: 'mood', days: 7 };
 let chart = null;

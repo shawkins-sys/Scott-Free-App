@@ -2,13 +2,11 @@
 // App files: cache first (fast start). Every release bumps VERSION, so the
 // browser installs this worker again and it downloads the whole new set fresh
 // (bypassing the browser's own cache) before taking over; the new version
-// shows the next time the app is opened. Pinned CDN libraries: cache first. Supabase and other
-// APIs are never cached here.
+// shows the next time the app is opened. Libraries are local copies in /vendor
+// (no CDN since sf-v191, audit S2). Supabase and other APIs are never cached here.
 
-const VERSION = 'sf-v190';
+const VERSION = 'sf-v191';
 const SHELL_CACHE = `${VERSION}-shell`;
-// Pinned library versions never change, so this cache survives app updates.
-const CDN_CACHE = 'sf-cdn';
 const BG_CACHE = 'sf-bg'; // background art: saved on first view, kept across releases
 // Keep in step with core/background.js (same ?v= values).
 const BG_FALLBACK = ['./assets/bg/beach-phone-day.webp?v=2', './assets/bg/beach-phone-night.webp?v=2'];
@@ -22,6 +20,9 @@ const SHELL = [
   './core/app.js',
   './core/auth.js',
   './core/supabase.js',
+  './vendor/supabase-js-2.119.0.js',
+  './vendor/gridstack-14.1.0.js',
+  './vendor/gridstack-14.1.0.css',
   './core/date.js',
   './core/grid.js',
   './core/icons.js',
@@ -253,8 +254,6 @@ const SHELL = [
   './icons/badge-96.png',
 ];
 
-const CDN_HOSTS = ['cdn.jsdelivr.net', 'esm.sh'];
-
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(SHELL_CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' }))))
@@ -265,11 +264,11 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  // Old app caches are removed. Photos and pinned libraries are kept across updates.
+  // Old app caches are removed (including the old sf-cdn library cache). Photos and background art are kept.
   event.waitUntil(
     caches.keys()
       .then((keys) => Promise.all(
-        keys.filter((k) => !k.startsWith(VERSION) && k !== 'sf-photos' && k !== CDN_CACHE && k !== BG_CACHE).map((k) => caches.delete(k))
+        keys.filter((k) => !k.startsWith(VERSION) && k !== 'sf-photos' && k !== BG_CACHE).map((k) => caches.delete(k))
       ))
       .then(() => self.clients.claim())
   );
@@ -284,8 +283,6 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(cacheFirst(req, BG_CACHE));
   } else if (url.origin === self.location.origin) {
     event.respondWith(appFile(req));
-  } else if (CDN_HOSTS.includes(url.hostname)) {
-    event.respondWith(cacheFirst(req));
   }
   // Anything else (Supabase, weather, etc.) goes straight to the network.
 });
@@ -306,7 +303,7 @@ async function appFile(req) {
   }
 }
 
-async function cacheFirst(req, name = CDN_CACHE) {
+async function cacheFirst(req, name) {
   const cache = await caches.open(name);
   const hit = await cache.match(req);
   if (hit) return hit;
